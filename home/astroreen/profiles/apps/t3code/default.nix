@@ -7,6 +7,7 @@
 {
   imports = [
     ../../../../modules/apps/t3code
+    ../../../../modules/wm/keybinds # custom.keybinds
   ];
 
   custom.t3code = {
@@ -52,5 +53,13 @@
       # `systemctl --user restart t3code`.
       switchMethod = "keep-old";
     };
+  };
+
+  # T3 Code SnapShot: capture the focused window via XDG GlobalShortcuts
+  # portal (`com.t3tools.T3Code:capture-window`) and return to the draft.
+  custom.keybinds.binds.t3codeSnapShot = {
+    description = lib.mkDefault "T3 Code SnapShot (capture window)";
+    key = lib.mkDefault "ALT + Print";
+    global = lib.mkDefault "com.t3tools.T3Code:capture-window";
   };
 }
