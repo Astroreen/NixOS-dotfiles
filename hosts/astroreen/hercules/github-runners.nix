@@ -11,9 +11,13 @@
 # A renamed or removed runner stays on GitHub as offline: delete it with
 #   gh api -X DELETE repos/Astroreen/Caspian-Logistics-ERP/actions/runners/<id>
 #
-# Runs with DynamicUser + on-disk CacheDirectory workDir (never /run tmpfs,
-# which filled to 100% from accumulated .git/objects/pack files) and a daily
-# restart timer that lets ExecStartPre wipe the workDir back to zero.
+# Runs under a dedicated unprivileged static system user (`caspian-light`) with
+# an on-disk CacheDirectory workDir (never /run tmpfs, which filled to 100% from
+# accumulated .git/objects/pack files, and never DynamicUser, whose
+# CacheDirectory symlinks to /var/cache/private/... — breaking
+# actions/checkout@v6 includeIf.gitdir auth — and mounts noexec, blocking
+# checked-out scripts/ci/*.sh). A daily restart timer lets ExecStartPre wipe
+# workDir back to zero.
 {
   config,
   lib,
@@ -21,14 +25,23 @@
   ...
 }:
 let
+  user = "caspian-light";
   workDir = "/var/cache/github-runner/caspian-light-1";
 in
 {
+  users.users.${user} = {
+    isSystemUser = true;
+    group = user;
+  };
+  users.groups.${user} = { };
+
   services.github-runners.caspian-light-1 = {
     enable = true;
     url = "https://github.com/Astroreen/Caspian-Logistics-ERP";
     tokenFile = "/var/lib/secrets/github-runner-caspian";
     name = "${config.networking.hostName}-caspian-light-1";
+    inherit user;
+    group = user;
     # Default labels (self-hosted, Linux, X64) are added automatically.
     extraLabels = [
       "hercules"
@@ -40,9 +53,9 @@ in
     # boundary.
     replace = true;
 
-    # Keep checkouts on NVMe (/var/cache/private/...) instead of the default
-    # RuntimeDirectory (/run tmpfs, 7.8G), where actions/checkout pack files
-    # accumulated and filled /run to 100%.
+    # Keep checkouts on NVMe (/var/cache/github-runner/caspian-light-1) instead
+    # of the default RuntimeDirectory (/run tmpfs, 7.8G), where actions/checkout
+    # pack files accumulated and filled /run to 100%.
     inherit workDir;
 
     # Tools used by pr-body.yml, pointers.yml, looks-like.yml and
@@ -61,9 +74,9 @@ in
 
     serviceOverrides = {
       Slice = "caspian-ci.slice";
-      # Let systemd manage the on-disk workDir for DynamicUser; clear the
-      # module's BindPaths so first boot does not fail before CacheDirectory
-      # creates the symlinked directory.
+      # Let systemd create and own the on-disk workDir as a real directory (not
+      # a DynamicUser symlink); clear the module's BindPaths so first boot does
+      # not fail before CacheDirectory creates the directory.
       CacheDirectory = "github-runner/caspian-light-1";
       CacheDirectoryMode = "0700";
       BindPaths = lib.mkForce [ ];
