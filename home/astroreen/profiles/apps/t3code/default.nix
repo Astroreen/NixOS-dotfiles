@@ -24,8 +24,9 @@
         );
 
     # Declarative subset of settings.json (declarative top-level keys win on
-    # merge). project*Overrides / defaultThemeSetAt / environmentIcon are
-    # intentionally omitted: host-specific or service-managed.
+    # merge). project*Overrides / defaultThemeSetAt / environmentIcon /
+    # usageLimitSources are intentionally omitted: host-specific, service-managed,
+    # or backed by per-host secret files.
     settingsFile = ./settings.json;
 
     # Desktop UI settings (fonts, contrast, diff layout, notifications, ...),
