@@ -3,22 +3,26 @@
 # Pointers, Looks like, and Review norms reply). Heavy CI, e2e and AI reviews
 # run on Ubicloud Managed Runners.
 #
-# Registration (once, and again after a change to url/labels/name, since a
-# registration token is only valid for an hour):
+# Registration (once, and again after a change to url/labels/name/workDir,
+# since a registration token is only valid for an hour):
 #   gh api -X POST repos/Astroreen/Caspian-Logistics-ERP/actions/runners/registration-token \
 #     --jq .token | sudo install -D -m 600 /dev/stdin /var/lib/secrets/github-runner-caspian
 #   sudo systemctl restart github-runner-caspian-light-1
 # A renamed or removed runner stays on GitHub as offline: delete it with
 #   gh api -X DELETE repos/Astroreen/Caspian-Logistics-ERP/actions/runners/<id>
 #
-# Runs with DynamicUser + tmpfs workDir (no persistent caches, no Docker/Podman)
-# inside caspian-ci.slice (capped by caspian.slice in ./configuration.nix so
-# CI cannot starve builder agents or LAN services).
+# Runs with DynamicUser + on-disk CacheDirectory workDir (never /run tmpfs,
+# which filled to 100% from accumulated .git/objects/pack files) and a daily
+# restart timer that lets ExecStartPre wipe the workDir back to zero.
 {
   config,
+  lib,
   pkgs,
   ...
 }:
+let
+  workDir = "/var/cache/github-runner/caspian-light-1";
+in
 {
   services.github-runners.caspian-light-1 = {
     enable = true;
@@ -36,6 +40,11 @@
     # boundary.
     replace = true;
 
+    # Keep checkouts on NVMe (/var/cache/private/...) instead of the default
+    # RuntimeDirectory (/run tmpfs, 7.8G), where actions/checkout pack files
+    # accumulated and filled /run to 100%.
+    inherit workDir;
+
     # Tools used by pr-body.yml, pointers.yml, looks-like.yml and
     # review-norms.yml (reply) beyond the module's default bash/coreutils/git.
     extraPackages = with pkgs; [
@@ -52,6 +61,12 @@
 
     serviceOverrides = {
       Slice = "caspian-ci.slice";
+      # Let systemd manage the on-disk workDir for DynamicUser; clear the
+      # module's BindPaths so first boot does not fail before CacheDirectory
+      # creates the symlinked directory.
+      CacheDirectory = "github-runner/caspian-light-1";
+      CacheDirectoryMode = "0700";
+      BindPaths = lib.mkForce [ ];
       InaccessiblePaths = [ "-/run/docker.sock" ];
       # Block LAN, Tailnet, Docker and link-local ranges; 127.0.0.1 stays
       # reachable for Pi-hole DNS and public IPs stay reachable for GitHub.
@@ -64,6 +79,27 @@
         "fc00::/7"
         "fe80::/10"
       ];
+    };
+  };
+
+  # Non-ephemeral runners keep fetching into the same .git directory without
+  # running gc. Restarting nightly (KillSignal=SIGINT drains any active job)
+  # triggers ExecStartPre to wipe workDir clean.
+  systemd.services.github-runner-caspian-light-1-clean = {
+    description = "Nightly restart of caspian-light-1 runner to wipe workDir";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.systemd}/bin/systemctl try-restart github-runner-caspian-light-1.service";
+    };
+  };
+
+  systemd.timers.github-runner-caspian-light-1-clean = {
+    description = "Nightly cleanup for caspian-light-1 GitHub Actions runner";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "04:00";
+      RandomizedDelaySec = "15m";
+      Persistent = true;
     };
   };
 
