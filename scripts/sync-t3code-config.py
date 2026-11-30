@@ -43,6 +43,10 @@ EXCLUDED_PATHS: dict[str, tuple[str, ...]] = {
         "project*Overrides",
         "defaultThemeSetAt",  # service-managed timestamp
         "environmentIcon",  # which machine this is (pc/laptop)
+        # Entries reference per-host secrets in ~/.t3/userdata/secrets/
+        # ("••••••"); syncing them overwrites other hosts' hubs and leaves
+        # hosts without the local .bin file reporting "No management key configured."
+        "usageLimitSources",
     ),
     "client-settings.json": (
         "onboardingCompletedAt",  # per-install state

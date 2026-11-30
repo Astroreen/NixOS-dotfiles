@@ -93,14 +93,5 @@
       "driver": "opencode",
       "enabled": false
     }
-  },
-  "usageLimitSources": {
-    "cliproxy-hercules.bumblebee-parrotfish.ts.net-8317": {
-      "kind": "cliproxy",
-      "label": "Hercules Usage Hub",
-      "url": "https://hercules.bumblebee-parrotfish.ts.net:8317",
-      "managementKey": "••••••",
-      "enabled": true
-    }
   }
 }
