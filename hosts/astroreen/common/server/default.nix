@@ -6,6 +6,8 @@
   imports = [
     ../base # Headless base shared by every host (desktop and server)
     ./disko.nix # Declarative disk layout for nixos-anywhere
+    ./nix-ld.nix # Shared libraries for headless browser (T3 Code preview & html_render)
+    ./fonts.nix # Fonts for headless browser rendering
 
     ../../profiles/server/hardening.nix # Key-only SSH, passwordless sudo for wheel
     ../../profiles/server/agent.nix # Unprivileged `agent` account

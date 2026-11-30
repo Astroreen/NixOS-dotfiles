@@ -1,36 +1,26 @@
 # t3code package (fork of the nixpkgs recipe, pinned to the newest upstream
-# NIGHTLY tag; nixpkgs only tracks stable releases and lags them).
-# Always use a nightly (`v<x.y.z>-nightly.<date>.<n>`), never a stable `v<x.y.z>`
-# tag and never `android-beta-*` / `*-preview.*`, even if the stable is newer.
-#
-# Updating to a newer nightly:
-#   1. Latest nightly: curl -s 'https://api.github.com/repos/pingdotgg/t3code/releases?per_page=30' \
-#        | jq -r '.[].tag_name' | grep -- '-nightly\.' | head -1
-#   2. Set `version` below (without the leading "v").
-#   3. src hash: nix-prefetch-url --unpack \
-#        https://github.com/pingdotgg/t3code/archive/refs/tags/v<version>.tar.gz
-#      then: nix hash to-sri --type sha256 <base32>
-#   4. pnpmDeps hash: set a fake "sha256-..." , build, take the "got:" value
-#      from the hash-mismatch error.
-#   5. devenv shell -- home switch "$(hostname -s)"
+# NIGHTLY tag in ./source.nix; nixpkgs only tracks stable releases and lags).
 {
+  callPackage,
   cctools,
   copyDesktopItems,
   electron_44,
-  fetchFromGitHub,
   installShellFiles,
   jq,
   lib,
   libicns,
   libsecret,
+  libxkbcommon,
   makeBinaryWrapper,
   makeDesktopItem,
   node-gyp,
   nodejs_26,
+  patchelf,
   pkg-config,
   python3,
   spdx-license-list-data,
   stdenv,
+  vulkan-loader,
   writeDarwinBundle,
   xcbuild,
   fetchPnpmDeps,
@@ -38,6 +28,8 @@
   pnpmConfigHook,
   pnpmBuildHook,
   cacert,
+  source ? callPackage ./source.nix { },
+  t3code-hyprland-snap-shot ? callPackage ./hyprland-snap-shot.nix { inherit source; },
 }:
 
 stdenv.mkDerivation (
@@ -48,6 +40,7 @@ stdenv.mkDerivation (
     # Upstream package.json requires Node.js 26; the nixpkgs default is still 24.
     nodejs = nodejs_26;
     pnpm = pnpm_12;
+    nodeArch = stdenv.hostPlatform.node.arch;
     desktopIcon =
       if stdenv.hostPlatform.isDarwin then
         "assets/prod/black-macos-1024.png"
@@ -57,18 +50,9 @@ stdenv.mkDerivation (
   in
   {
     pname = "t3code-unwrapped";
-    # Newest upstream nightly tag, pinned ourselves since nixpkgs
-    # lags behind (see the update steps at the top of this file).
-    version = "0.1.12-nightly.20261125.5230";
+    inherit (source) version src;
     strictDeps = true;
     __structuredAttrs = true;
-
-    src = fetchFromGitHub {
-      owner = "pingdotgg";
-      repo = "t3code";
-      tag = "v${finalAttrs.version}";
-      hash = "sha256-BeeKQGuTSeOejhzIFzpFLhVjuVRIc7eToWzGrHGNJqc=";
-    };
 
     postPatch = ''
       substituteInPlace apps/web/vite.config.ts \
@@ -94,6 +78,7 @@ stdenv.mkDerivation (
     ]
     ++ lib.optionals stdenv.hostPlatform.isLinux [
       copyDesktopItems
+      patchelf
       pkg-config
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [
@@ -103,7 +88,11 @@ stdenv.mkDerivation (
       xcbuild
     ];
 
-    buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ libsecret ];
+    buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
+      libsecret
+      libxkbcommon
+      vulkan-loader
+    ];
 
     pnpmWorkspaces = [
       # `...` suffix is used to also include other workspace packages that are
@@ -125,7 +114,7 @@ stdenv.mkDerivation (
         ;
 
       fetcherVersion = 5;
-      hash = "sha256-5ncmrXOIU3sxrB6XaauC/6PPL4YyHaUO62ST1y1O2B8=";
+      hash = "sha256-k2/mj7fwcp3QIdH0VqrI9ubwwGma7+xPjVaTL51aGXo=";
     };
 
     preBuild = ''
@@ -183,8 +172,44 @@ stdenv.mkDerivation (
     ''
     + lib.optionalString stdenv.hostPlatform.isLinux ''
       install -Dm755 \
-        native/browser-secret/build/${stdenv.hostPlatform.node.arch}/t3-browser-secret \
+        native/browser-secret/build/${nodeArch}/t3-browser-secret \
         "$out"/libexec/t3code/apps/desktop/prod-resources/browser-secret/t3-browser-secret
+
+      # Unpackaged Electron resolves Hyprland SnapShot from appRoot/native/hyprland-snap-shot/target/release.
+      # Must be a regular file (not a symlink): HyprlandSnapShot.ts checks lstat().isSymbolicLink().
+      install -Dm755 \
+        ${lib.getExe t3code-hyprland-snap-shot} \
+        "$out"/libexec/t3code/native/hyprland-snap-shot/target/release/t3-hyprland-snap-shot
+
+      # Patch RPATH on vendored Linux host-arch native addons/libraries instead of
+      # polluting LD_LIBRARY_PATH into spawned terminals and coding agents:
+      # - @crowecawcaw/xa11y needs libxkbcommon (SnapShot accessibility tree)
+      # - @transcribe-cpp Vulkan backend needs libvulkan + /run/opengl-driver/lib (GPU speech-to-text)
+      # - node-pty, sharp, koffi, utf-8-validate, transcribe-cpp need libstdc++.so.6
+      find "$out"/libexec/t3code/node_modules/.pnpm -type f \
+        -path "*/@crowecawcaw/xa11y-linux-${nodeArch}-gnu/xa11y.linux-${nodeArch}-gnu.node" \
+        -exec patchelf --add-rpath "${
+          lib.makeLibraryPath [
+            libxkbcommon
+            stdenv.cc.cc.lib
+          ]
+        }" {} +
+      find "$out"/libexec/t3code/node_modules/.pnpm -type f \
+        -path "*/@transcribe-cpp/linux-${nodeArch}-cpu-vulkan/libggml-vulkan.so" \
+        -exec patchelf --add-rpath "${
+          lib.makeLibraryPath [
+            vulkan-loader
+            stdenv.cc.cc.lib
+          ]
+        }:/run/opengl-driver/lib" {} +
+      find "$out"/libexec/t3code/node_modules/.pnpm -type f \( \
+        -path "*/@transcribe-cpp/linux-${nodeArch}-cpu-vulkan/*.so" \
+        -o -path "*/node-pty/prebuilds/linux-${nodeArch}/pty.node" \
+        -o -path "*/@img/sharp-linux-${nodeArch}/lib/*.node" \
+        -o -path "*/@koromix/koffi-linux-${nodeArch}/linux_${nodeArch}/koffi.node" \
+        -o -path "*/utf-8-validate/prebuilds/linux-${nodeArch}/utf-8-validate.node" \
+      \) ! -name "libggml-vulkan.so" \
+        -exec patchelf --add-rpath "${lib.makeLibraryPath [ stdenv.cc.cc.lib ]}" {} +
     ''
     + ''
 
@@ -246,12 +271,15 @@ stdenv.mkDerivation (
         exec = "t3code-desktop %U";
         terminal = false;
         icon = "t3code";
-        startupWMClass = "t3code";
+        startupWMClass = "com.t3tools.T3Code";
         categories = [ "Development" ];
+        mimeTypes = [ "x-scheme-handler/t3code" ];
       })
     ];
 
-    passthru = { };
+    passthru = lib.optionalAttrs stdenv.hostPlatform.isLinux {
+      hyprlandSnapShot = t3code-hyprland-snap-shot;
+    };
 
     meta = {
       description = "Minimal web GUI for coding agents";
