@@ -1,5 +1,6 @@
 {
   lib,
+  stdenv,
   callPackage,
   symlinkJoin,
   makeBinaryWrapper,
@@ -10,12 +11,15 @@
   bitbucket-cli,
   enableClaude ? false,
   claude-code,
+  enableCloudflared ? true,
+  cloudflared,
   enableCodex ? true,
   codex,
   enableCursor ? false,
   code-cursor,
   enableCursorCli ? false,
   cursor-cli,
+  desktop-file-utils,
   enableGitHub ? true,
   gh,
   enableGit ? true,
@@ -38,6 +42,7 @@ let
     ]
     ++ lib.optionals enableBitbucket [ bitbucket-cli ]
     ++ lib.optionals enableClaude [ claude-code ]
+    ++ lib.optionals enableCloudflared [ cloudflared ]
     ++ lib.optionals enableCodex [ codex ]
     ++ lib.optionals enableCursor [ code-cursor ]
     ++ lib.optionals enableCursorCli [ cursor-cli ]
@@ -64,6 +69,15 @@ let
       (lib.getExe t3code-resource-monitor)
     ];
 
+  # Desktop Linux helpers: `update-desktop-database` refreshes mimeinfo.cache
+  # when registering the `t3code://` scheme handler.
+  desktopOnlyWrapperArgs = lib.optionals stdenv.hostPlatform.isLinux [
+    "--prefix"
+    "PATH"
+    ":"
+    (lib.makeBinPath [ desktop-file-utils ])
+  ];
+
 in
 symlinkJoin {
   pname = "t3code";
@@ -75,9 +89,21 @@ symlinkJoin {
 
   nativeBuildInputs = [ makeBinaryWrapper ];
 
-  postBuild = lib.optionalString (wrapperArgs != [ ]) ''
+  # T3CODE_DESKTOP_LAUNCHER_PATH tells the desktop app (which runs under a
+  # shared Nix Electron binary) what executable to write into its Linux URL
+  # handler `.desktop` entry instead of the bare Electron executable.
+  postBuild = ''
     for program in "$out/bin"/*; do
-      wrapProgram "$program" ${lib.escapeShellArgs wrapperArgs}
+      extraArgs=()
+      if [ "$(basename "$program")" = "t3code-desktop" ]; then
+        extraArgs+=(${lib.escapeShellArgs desktopOnlyWrapperArgs})
+        ${lib.optionalString stdenv.hostPlatform.isLinux ''
+          extraArgs+=(--set-default T3CODE_DESKTOP_LAUNCHER_PATH "$out/bin/t3code-desktop")
+        ''}
+      fi
+      if [ ''${#extraArgs[@]} -gt 0 ] || [ ${toString (builtins.length wrapperArgs)} -gt 0 ]; then
+        wrapProgram "$program" ${lib.escapeShellArgs wrapperArgs} "''${extraArgs[@]}"
+      fi
     done
   '';
 

@@ -3,29 +3,28 @@
 # T3 Code >= 0.1.10 drives the Antigravity agent through the CLI's `agy acp`
 # subcommand and marks every release below 1.5.0 "broken" (the CLI only serves
 # ACP itself from 1.5.0 on). The pinned nixpkgs still carries 1.4.8, so the
-# provider cannot use it; 1.5.13 is the version nixpkgs master ships and the
-# one T3 Code recommends (>= 1.5.12 < 2). Drop this overlay once the flake's
-# nixpkgs reaches 1.5.13.
+# provider cannot use it; bump directly from Google's upstream manifest. Drop
+# this overlay once the flake's nixpkgs catches up.
 prev:
 let
-  version = "1.5.13";
-  buildId = "5999302598852608";
+  version = "1.5.21";
+  buildId = "5042421164277760";
   wholeVersion = "${version}-${buildId}";
 
-  # Same asset URLs and hashes as pkgs/by-name/an/antigravity-cli in nixpkgs
-  # master; the derivation installs the binary as `agy`.
+  # Same asset URLs as pkgs/by-name/an/antigravity-cli in nixpkgs;
+  # hashes come from the upstream GCS manifest.json.
   sources = {
     x86_64-linux = {
       path = "linux-x64/cli_linux_x64.tar.gz";
-      hash = "sha256-f6nMbfDQlWJpPWN8QGqGwbD1KrM2RxSx/S15zGBg1LI=";
+      hash = "sha512-pR6DiOoreRy+My+H9P7m1y0jr0Vo+Rg/0blBC+i0KLed4uQWSMb09Q485dCQFhYJURreR8lGfDc6uEUp3jvc7w==";
     };
     aarch64-linux = {
       path = "linux-arm/cli_linux_arm64.tar.gz";
-      hash = "sha256-Nllq2AOFMf118Ol7W6iWejDy/Wf42cYZWdLkdh17IV8=";
+      hash = "sha512-bmishpmzrMSXbRa1W69XryMuPtgIMlbZOX0J/baGY3zLZ9rhObbc2Ma/nKU7732zzhXqw7rKaoskfDHNZgD6Ow==";
     };
     aarch64-darwin = {
       path = "darwin-arm/cli_mac_arm64.tar.gz";
-      hash = "sha256-HIPj6Ii1QQxEptilRn9+yg11xNVVHIAHa32o3Hc4vZw=";
+      hash = "sha512-nJ5xQakJsns87sGG76sBhsPksY+TCdmvWTAmtGNg9Ud94CzZ/X59uXHzXtpuDdvGXRhI9iTNscl0FM0RaiAi7w==";
     };
   };
 

@@ -137,7 +137,7 @@ hosts/
     common/
       base/                # Headless settings for every host (nix, user, locale, network, ssh, tailscale, shell)
       desktop/             # Workstation layer (xserver, DM, audio, graphics, GUI nix-ld libs, steam, kitty)
-      server/              # Server/VPS layer (disko, hybrid BIOS+UEFI GRUB, disk auto-grow, firewall, authorized_keys, agent HM, no sleep)
+      server/              # Server/VPS layer (disko, hybrid BIOS+UEFI GRUB, disk auto-grow, firewall, authorized_keys, agent HM, no sleep, headless browser nix-ld + fonts for T3 preview/html_render)
     laptop/configuration.nix   # GRUB, Intel+NVIDIA PRIME offload (custom.power.hybridGpu), conservation mode at boot (custom.power.chargeLimit, BAT1), PCIe ASPM powersupersave, NVIDIA S0ix, socket-activated Docker, Bluetooth off at boot, Plymouth
     pc/configuration.nix       # NVIDIA full, WoL, no sleep/suspend, Ollama, Minecraft
     aktkc/                     # VMware VM server (BIOS, /dev/sda): configuration.nix (hostName, disk), hardware config; being retired, nothing host-specific left on it
