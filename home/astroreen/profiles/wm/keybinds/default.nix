@@ -33,6 +33,15 @@ in
       exec = "${config.custom.dictation.daemonBin} toggle";
     };
 
+    # T3 Code SnapShot: capture the focused window via XDG GlobalShortcuts
+    # portal (`com.t3tools.T3Code:capture-window`) and return to the draft.
+    t3codeSnapShot = {
+      description = "T3 Code SnapShot (capture window)";
+      inherit (config.custom.t3code) enable;
+      key = "ALT + Print";
+      global = "com.t3tools.T3Code:capture-window";
+    };
+
     # Media, locked (work while session locked)
     audioNext = {
       description = "Next track";
