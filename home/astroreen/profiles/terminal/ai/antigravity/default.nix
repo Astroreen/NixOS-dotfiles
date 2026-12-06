@@ -18,22 +18,21 @@
 #
 # Pairing with T3 Code (Settings -> Providers -> Antigravity; binary path `agy`,
 # sign-in method "Google account"):
-#   * The provider signs in through the ACP server, which opens a browser. On a
-#     desktop that is the whole story. On a headless host it answers "No browser
-#     is available here"; sign in once from a terminal instead:
-#         agy acp --login
-#     Open the printed accounts.google.com link anywhere, approve it, then paste
-#     the authorization code (or the whole
-#     https://antigravity.google/oauth-callback?... URL it lands on) back into
-#     the prompt. Credentials land in ~/.gemini/antigravity-cli, the same store
-#     T3's `agy acp` reads, so the provider turns ready on its next probe.
+#   * Click Sign in in T3 Code's provider settings. T3 runs `agy acp --login`
+#     inside its own isolated profile directory and prints the Google sign-in
+#     link in the UI; on a headless/remote host, approve it in any browser and
+#     paste the authorization code (or full callback URL) back into T3's code
+#     field. Credentials land in
+#     `<state>/providers/antigravity/<sha256(instanceId)>/antigravity-acp/antigravity-oauth-token`.
+#     (Standalone `agy acp --login` in a shell writes to `~/.gemini/antigravity-cli`
+#     for the TUI only and does not authenticate T3's provider profile.)
 #   * Alternative without OAuth: sign-in method "Gemini API key" with a Gemini
-#     (or Vertex AI express) key, which the provider passes as GEMINI_API_KEY.
+#     (or Vertex AI express) key, which the provider passes as GEMINI_API_KEY
+#     (no subscription quota reporting).
 #
-# Note: Antigravity usage limits stay hidden in T3, which reads the managed
-# runtime's profile token (<state>/providers/antigravity/<id>/antigravity-acp/
-# acp_token.json) while the CLI keeps its own under ~/.gemini. Sessions and
-# models work regardless.
+# Usage limits: T3 Code (>= 0.1.15-nightly.20261202) reads Antigravity quotas
+# via `agy usage --json` (requires `agy` >= 1.5.22 and `usageAccess: "allowed"`
+# on the provider instance) from that profile's `antigravity-oauth-token`.
 {
   config,
   lib,
