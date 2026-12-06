@@ -59,7 +59,8 @@
         "enabled": true
       },
       "driver": "antigravity",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "claudeAgent": {
       "config": {
@@ -70,7 +71,8 @@
         "launchArgs": ""
       },
       "driver": "claudeAgent",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "codex": {
       "config": {
@@ -81,7 +83,8 @@
         "shadowHomePath": ""
       },
       "driver": "codex",
-      "enabled": true
+      "enabled": true,
+      "usageAccess": "allowed"
     },
     "opencode": {
       "config": {
