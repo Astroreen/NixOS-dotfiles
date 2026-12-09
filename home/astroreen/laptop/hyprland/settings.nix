@@ -28,6 +28,16 @@
       workspace_swipe_create_new = true; # Create new workspace when swiping beyond the last workspace
       workspace_swipe_forever = false;
     };
+
+    # Hardware cursors. The default (2, auto) means software cursors whenever
+    # an NVIDIA GPU is present alongside another one (Hyprland 0.57
+    # CMonitor::shouldUseSoftwareCursors: isNvidia() && isMgpu()), which is
+    # always true on this Intel + NVIDIA PRIME laptop even though eDP-1 is
+    # driven by the iGPU. A software cursor is drawn into the frame itself, so
+    # every screenshot keeps it, even "without cursor" (dux P toggle, `dms
+    # screenshot --cursor off`). If an output rejects the hardware plane,
+    # Hyprland still falls back to software for that output alone.
+    cursor.no_hardware_cursors = 0;
   };
 
   # Same class of bug as `monitor` above: hl.gesture() needs a real Lua
