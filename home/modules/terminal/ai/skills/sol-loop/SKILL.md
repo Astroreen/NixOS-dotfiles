@@ -40,9 +40,9 @@ missing or pre-failing checks in the brief.
 
 ## 2. Start Sol
 
-Call `orchestrator_capabilities` in T3 Code. Pick the latest Sol unless the
-user named a version. Do not hardcode an ID. Record provider, model, and effort
-only if exposed. Use `delegate_task` every round (`role: "review"`,
+Call `orchestrator_capabilities` in T3 Code. Pick GPT Sol 6.1 unless the
+user named a version; resolve its ID from the catalog. Record provider, model,
+and effort only if exposed. Use `delegate_task` every round (`role: "review"`,
 `mode: "async"`). Save `taskId`. New `clientRequestId` per round.
 `childThreadId` is storage, not the next target. Do not use `t3_thread_send`,
 `create_threads`, or `t3_thread_launch` for review. If no route runs Sol,
