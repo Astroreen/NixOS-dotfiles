@@ -1,24 +1,32 @@
 {
   "favorites": [
     {
-      "model": "claude-opus-5-5",
-      "provider": "claudeAgent"
+      "provider": "claudeAgent",
+      "model": "claude-opus-5-5"
     },
     {
-      "model": "gpt-6.2-sol",
-      "provider": "codex"
+      "provider": "antigravity",
+      "model": "gemini-4-neon-high"
     },
     {
-      "model": "gemini-4-neon-high",
-      "provider": "antigravity"
+      "provider": "antigravity",
+      "model": "gemini-4-neon"
+    },
+    {
+      "provider": "claudeAgent",
+      "model": "claude-fable-5-2"
+    },
+    {
+      "provider": "codex",
+      "model": "gpt-6.1-sol"
     }
   ],
   "storageCleanup": {
-    "browserArtifactsAfterDays": 8,
-    "logsAfterDays": 8,
     "worktreeAfterDays": 7,
+    "worktreeOnMerge": true,
     "worktreeOnDelete": true,
-    "worktreeOnMerge": true
+    "browserArtifactsAfterDays": 8,
+    "logsAfterDays": 8
   },
   "worktreesDirectory": "~/.gitworktrees",
   "previousWorktreesDirectories": [
@@ -31,9 +39,11 @@
     "model": "claude-opus-5-5"
   },
   "projectSettingsFolded": true,
+  "providerDisplayNamesMigrated": true,
   "enableAgentDeviceAccess": true,
   "enableDeviceSupport": true,
   "deviceOnboardingCompleted": true,
+  "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
   "snoozeLimitedThreads": true,
   "autoResumeLimitedThreads": true,
@@ -52,49 +62,48 @@
   },
   "providerInstances": {
     "antigravity": {
+      "driver": "antigravity",
+      "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "authMethod": "oauth-personal",
         "binaryPath": "agy",
-        "customModels": [],
-        "enabled": true
-      },
-      "driver": "antigravity",
-      "enabled": true,
-      "usageAccess": "allowed"
+        "customModels": []
+      }
     },
     "claudeAgent": {
+      "driver": "claudeAgent",
+      "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "autoCompactWindow": "",
         "binaryPath": "claude",
         "customModels": [],
         "homePath": "",
         "launchArgs": ""
-      },
-      "driver": "claudeAgent",
-      "enabled": true,
-      "usageAccess": "allowed"
+      }
     },
     "codex": {
+      "driver": "codex",
+      "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "binaryPath": "codex",
         "customModels": [],
         "homePath": "",
         "launchArgs": "",
         "shadowHomePath": ""
-      },
-      "driver": "codex",
-      "enabled": true,
-      "usageAccess": "allowed"
+      }
     },
     "opencode": {
+      "driver": "opencode",
+      "enabled": false,
       "config": {
         "binaryPath": "opencode",
         "customModels": [],
         "serverPassword": "",
         "serverUrl": ""
-      },
-      "driver": "opencode",
-      "enabled": false
+      }
     }
   }
 }

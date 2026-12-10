@@ -40,6 +40,7 @@
   "fontFamilySans": "",
   "fontFamilyTerminal": "",
   "fontSmoothing": true,
+  "githubStarPromptDismissed": true,
   "persistComposerContextStrip": false,
   "favorites": [],
   "providerModelPreferences": {},
@@ -60,12 +61,24 @@
   "threadDetailsItems": {
     "usage": true
   },
+  "threadDetailsOrder": [],
+  "sidebarRowLayout": {},
   "sidebarWorkingShelfEnabled": true,
   "sidebarProjectGroupingMode": "repository",
   "sidebarProjectSortOrder": "updated_at",
   "sidebarThreadSortOrder": "updated_at",
   "timestampFormat": "24-hour",
   "voiceShortcutMode": "auto",
+  "readAloud": {
+    "provider": "off",
+    "environmentId": null,
+    "model": "",
+    "voice": "",
+    "speed": 1,
+    "language": "auto",
+    "skipCodeBlocks": true,
+    "backgroundPlayback": true
+  },
   "speechLanguage": "auto",
   "speechTranslateToEnglish": false,
   "speechCustomWords": [],
@@ -73,8 +86,8 @@
   "speechStreaming": true,
   "speechRemoveFillerWords": true,
   "speechPostProcessingPrompt": {
-    "mode": "default",
-    "customInstructions": ""
+    "customInstructions": "",
+    "mode": "default"
   },
   "speechCorrectionWord": "",
   "language": "en",

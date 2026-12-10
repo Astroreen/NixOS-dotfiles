@@ -10,24 +10,29 @@
     "when": "usagePageOpen"
   },
   {
+    "command": "terminal.previous",
     "key": "cmd+shift+[",
-    "command": "terminal.previous",
     "when": "terminalFocus && isMac"
   },
   {
+    "command": "terminal.next",
     "key": "cmd+shift+]",
-    "command": "terminal.next",
     "when": "terminalFocus && isMac"
   },
   {
-    "key": "ctrl+alt+[",
     "command": "terminal.previous",
+    "key": "ctrl+alt+[",
     "when": "terminalFocus && !isMac"
   },
   {
-    "key": "ctrl+alt+]",
     "command": "terminal.next",
+    "key": "ctrl+alt+]",
     "when": "terminalFocus && !isMac"
+  },
+  {
+    "key": "ctrl+enter",
+    "command": "thread.steerQueuedMessage",
+    "when": "!terminalFocus && (!editableFocus || composerFocus) && (isMac || !composerFocus || composerEmpty)"
   },
   {
     "command": "workspace.focusNext",
@@ -159,6 +164,10 @@
     "key": "mod+alt+b"
   },
   {
+    "key": "mod+alt+e",
+    "command": "rightPanel.toggleMaximized"
+  },
+  {
     "command": "composer.sendAndNewThread",
     "key": "mod+alt+enter",
     "when": "composerFocus && !draftThreadRoute"
@@ -197,6 +206,11 @@
     "when": "terminalFocus"
   },
   {
+    "key": "mod+enter",
+    "command": "composer.sendAndNextThread",
+    "when": "composerFocus && !draftThreadRoute && !turnRunning"
+  },
+  {
     "command": "composer.sendBackground",
     "key": "mod+enter",
     "when": "composerFocus && draftThreadRoute"
@@ -212,8 +226,8 @@
     "when": "!terminalFocus && !previewFocus"
   },
   {
-    "key": "mod+f",
     "command": "preview.find",
+    "key": "mod+f",
     "when": "previewFocus"
   },
   {
@@ -317,8 +331,8 @@
     "when": "!terminalFocus"
   },
   {
-    "key": "mod+shift+d",
     "command": "composer.dictation",
+    "key": "mod+shift+d",
     "when": "!terminalFocus"
   },
   {
