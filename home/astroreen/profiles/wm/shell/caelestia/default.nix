@@ -32,11 +32,21 @@ in
   ];
 
   config = lib.mkIf config.custom.caelestia.enable {
+    # Plasma owns its own session lock.
+    programs.caelestia.systemd.target = "hyprland-session.target";
+
     custom.caelestia = {
       # Same NVENC/FFmpeg fix as programs.gpu-screen-recorder in
       # hosts/astroreen/profiles/wm/hyprland
       recorderPackage = lib.mkDefault (pkgs.gpu-screen-recorder.override { ffmpeg = pkgs.ffmpeg_8; });
-      package = caelestiaShellPkg;
+      # The bundled password stack authenticates but omits GNOME Keyring.
+      # Use the same NixOS login PAM service as Dux for password unlocks.
+      package = caelestiaShellPkg.overrideAttrs (old: {
+        postInstall = old.postInstall + ''
+          ln -sf /etc/pam.d/login "$out/share/caelestia-shell/assets/pam.d/passwd"
+        '';
+      });
+      settingsOverrides.lock.enabled = true;
       cliPackage = caelestiaCliPkg;
       environment = [
         "QT_QPA_PLATFORM=wayland"

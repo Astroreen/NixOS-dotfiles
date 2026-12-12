@@ -24,6 +24,7 @@
     }:
     let
       jq = lib.getExe pkgs.jq;
+      systemctl = "${pkgs.systemd}/bin/systemctl";
       defaultsFile = pkgs.writeText "shell-defaults.json" (builtins.toJSON defaults);
       overridesFile = pkgs.writeText "shell-overrides.json" (builtins.toJSON overrides);
       emptyFile = pkgs.writeText "empty.json" "{}";
@@ -46,9 +47,9 @@
         if [ ! -s "$CONF" ] || [ "$(${jq} -cS . <<< "$MERGED")" != "$(${jq} -cS . "$CONF")" ]; then
           ${lib.optionalString (service != null) ''
             WAS_ACTIVE=
-            if systemctl --user is-active --quiet ${service}; then
+            if ${systemctl} --user is-active --quiet ${service}; then
               WAS_ACTIVE=1
-              systemctl --user stop ${service} || true
+              ${systemctl} --user stop ${service} || true
               [ -s "$CONF" ] && CURRENT="$CONF"
               MERGED=$(merge) || MERGED=
             fi
@@ -60,7 +61,7 @@
           fi
           ${lib.optionalString (
             service != null
-          ) ''[ -n "$WAS_ACTIVE" ] && systemctl --user start ${service} || true''}
+          ) ''[ -n "$WAS_ACTIVE" ] && ${systemctl} --user start ${service} || true''}
         fi
       else
         echo "warning: $CONF is not valid JSON, leaving it untouched" >&2

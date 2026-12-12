@@ -6,9 +6,8 @@
     default = [ ];
     description = ''
       Hyprland `hl.exec_cmd` commands (supporting `[rules]` prefixes) launched
-      after the boot-time lockscreen unlocks so the login keyring is already
-      open via PAM. On subsequent logins in the same boot, they launch
-      immediately.
+      after the autologin session unlocks so PAM has opened the login
+      keyring. On authenticated logins they launch immediately.
     '';
   };
 }

@@ -43,7 +43,7 @@ in
     settings.StartupWMClass = "com.github.th-ch.youtube-music";
   };
 
-  # Launch only after boot hyprlock unlocks login.keyring via PAM.
+  # Launch only after PAM unlocks login.keyring.
   custom.hyprland.postUnlockExec = [ "[workspace 4 silent] pear-desktop" ];
 
   wayland.windowManager.hyprland.settings = {

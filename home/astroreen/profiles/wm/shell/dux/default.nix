@@ -12,12 +12,23 @@
   ];
 
   config = lib.mkIf config.custom.dux.enable {
+    # Plasma owns its own session lock.
+    programs.dank-material-shell.systemd.target = "hyprland-session.target";
+
     # Portable part of the dux config, shared by every host; each host adds
     # its machine-bound keys (monitors, power, devices) from
     # home/astroreen/<host>/assets/dux-*.json. Both are refreshed from a live
     # host with `sync-dux-config [host]` (scripts/sync-dux-config.py).
     custom.dux = {
       settings = lib.importJSON ./settings.json;
+      # Only the autologin session requests a startup lock. A shell restart
+      # or password login must not prompt again or hand off to another locker.
+      settingsOverrides = {
+        lockAtStartup = false;
+        customPowerActionLock = "";
+        lockPamExternallyManaged = true;
+        lockPamPath = "";
+      };
       session = lib.importJSON ./session.json;
       pluginSettings = lib.importJSON ./plugin-settings.json;
     };
