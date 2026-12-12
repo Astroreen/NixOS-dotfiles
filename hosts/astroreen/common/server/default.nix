@@ -9,7 +9,6 @@
     ./nix-ld.nix # Shared libraries for headless browser (T3 Code preview & html_render)
     ./fonts.nix # Fonts for headless browser rendering
 
-    ../../profiles/server/hardening.nix # Key-only SSH, passwordless sudo for wheel
     ../../profiles/server/agent.nix # Unprivileged `agent` account
     ../../profiles/server/containers.nix # Docker for services, rootless podman for agents
     ../../profiles/server/monitoring.nix # Uptime Kuma
@@ -53,7 +52,10 @@
       openssh.authorizedKeys.keyFiles = [ ./authorized_keys ];
       linger = true; # Start user services (T3 Code server) at boot, not at first login
     };
-    agent.openssh.authorizedKeys.keyFiles = [ ./authorized_keys ];
+    agent.openssh.authorizedKeys.keyFiles = [
+      ../base/server.pub
+      ./authorized_keys
+    ];
   };
 
   # Always-on headless box: never sleep.
