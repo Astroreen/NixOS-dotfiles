@@ -10,7 +10,10 @@ _: {
       enable = true;
       openFirewall = true; # Automatically open necessary firewall ports for Tailscale
       # Let astroreen manage `tailscale serve` (e.g. t3code-tailscale-serve) without sudo.
-      extraSetFlags = [ "--operator=astroreen" ];
+      extraSetFlags = [
+        "--operator=astroreen"
+        "--ssh=false" # Clear the persisted preference so OpenSSH handles tailnet port 22.
+      ];
     };
 
     tailscaleAuth = {
@@ -18,9 +21,9 @@ _: {
     };
   };
 
-  networking.firewall = {
-    # Don't open port 22 globally
-    # Instead, allow it only on the tailscale interface
-    interfaces."tailscale0".allowedTCPPorts = [ 22 ];
-  };
+  # Also apply extraSetFlags on a switch that leaves tailscaled running.
+  systemd.services.tailscaled-set.wantedBy = [ "multi-user.target" ];
+
+  # Servers additionally allow SSH outside the tailnet for recovery.
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
 }

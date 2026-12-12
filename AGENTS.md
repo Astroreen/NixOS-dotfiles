@@ -144,7 +144,7 @@ hosts/
     hercules/                  # Bare-metal home server (Z790, i7-14700KF, RTX 4080 SUPER; NixOS on the 980 PRO NVMe): configuration.nix, nvidia.nix (headless driver, container toolkit, docker enableNvidia for Nextcloud AIO), github-runners.nix (single light Caspian ERP runner `caspian-light-1`), hardware config, /mnt/nextcloud_storage (4TB USB, nofail)
     profiles/              # System-level profiles, preconfigured for astroreen
       apps/ lang/ style/ terminal/{shell,openvpn}/ wm/{hyprland,plasma}/
-      server/              # services/ (Docker services, preconfigured for hercules), hardening, agent account, containers, restic backup (dormant, import commented out in common/server), uptime-kuma (per host)
+      server/              # services/ (Docker services, preconfigured for hercules), agent account, containers, restic backup (dormant, import commented out in common/server), uptime-kuma (per host)
   modules/                 # Generic system modules (options/defaults only, no preconfigured values)
     power/                 # hybrid-gpu.nix: custom.power.hybridGpu, session vars that keep EGL (Mesa first), Vulkan (iGPU ICDs only) and CUDA (-1) apps off the dGPU; own `nvidia-offload` unsets them. charge-limit.nix: custom.power.chargeLimit, kernel `charge_types` limit at boot + `battery-charge-limit on|off|status` (no sudo). tunables.nix: custom.power.tunables, powertop's safe subset (PCI runtime PM, nmi_watchdog off, writeback interval)
     server/services/       # custom.services.<name>: Docker services (actual, cloudflared, n8n, nextcloud-aio, pihole, portainer, vaultwarden) on one shared network (custom.services.network); custom.services.lan closes published ports on LAN interfaces (DOCKER-USER)
@@ -189,6 +189,13 @@ scripts/sync-caelestia-config.py  # Caelestia config merge helper (devenv `sync-
 | Docker NVIDIA | `nvidia-container-toolkit` | `enableNvidia = true` + toolkit | N/A | `enableNvidia = true` + toolkit (AIO needs the legacy `--gpus` path) |
 | Network exposure | Normal | LAN ports for its services | Tailnet only (`tailscale0` trusted), plus key-only SSH (22) on all interfaces | Tailnet + Cloudflare Tunnel (cloudflared on `cloudflare_network`); from the LAN (`enp4s0`, 192.168.50.192) only SSH and Pi-hole DNS (53); Tailscale exit node, host DNS = Pi-hole (127.0.0.1) so exit-node clients are filtered too; Tailscale operator `astroreen` (`tailscale serve` without sudo, never `funnel`); T3 Code at `https://hercules.bumblebee-parrotfish.ts.net:8443` (the address other T3 Code clients link to; they refuse plain http), set by the `t3code-tailscale-serve` user unit (`home/modules/apps/t3code/tailscale-serve.nix`, stopping it takes the ports down) |
 | Deploy | Local `nixos`/`home` | Local `nixos`/`home` | Remote `deploy`, first install via `bootstrap` | Remote `deploy`, first install via `bootstrap` |
+
+All four hosts use key-only OpenSSH on port 22. Tailscale SSH is disabled. Desktops allow SSH only over
+`tailscale0`, servers also allow recovery connections on other interfaces. Use `ssh <host>` as `astroreen`.
+`hosts/astroreen/profiles/terminal/ssh.nix` selects `~/.ssh/nixos-peers` on laptop and hercules (each has
+its own key) and `~/.ssh/server` on pc and aktkc (shared public key in `common/base/server.pub`).
+After reinstalling a machine, restore its identity or update its public key on the peers before switching.
+The server-only `agent` account trusts `server.pub` and `common/server/authorized_keys`.
 
 `astroreen` has passwordless sudo on every host (`common/base/user.nix`, wheel). Server accounts: `astroreen` (wheel, docker, lingering for the T3 user service) and `agent` (no wheel/docker, lingering,
 rootless podman) for autonomous agents. Restic backups (`profiles/server/backup.nix`) are disabled until a
@@ -316,7 +323,7 @@ Anything a headless host also needs goes in `common/base`; anything graphical go
 anything every server/VPS needs goes in `common/server`.
 
 Server hosts (`aktkc`, `hercules`) import `./hardware-configuration.nix`, `../common/base`, `../common/server`
-(→ `./disko.nix`, `../../profiles/server/{hardening,agent,containers}.nix`) plus per-host
+(→ `./disko.nix`, `../../profiles/server/{agent,containers}.nix`) plus per-host
 profiles (`../profiles/server/monitoring.nix`) and own files (`./github-runners.nix` and `./nvidia.nix` on hercules). Each sets `networking.hostName`,
 `disko.devices.disk.main.device` and `system.stateVersion`. Their flake entry uses
 `extraModules = serverModules` (`inputs.disko.nixosModules.disko` + `home-manager.nixosModules.home-manager` for `agent`).
