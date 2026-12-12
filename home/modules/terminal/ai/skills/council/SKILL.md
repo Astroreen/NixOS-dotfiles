@@ -9,7 +9,7 @@ Bring in three delegates to help with the user's request, usually for review
 or feedback. Use one strong model from each of three different providers, at
 high reasoning effort. If the user's instructions name council members, use
 those. Otherwise pick the latest flagship model from each provider, except
-GPT Sol 6.1 for OpenAI, for example Claude Opus 5.5 (high), GPT Sol 6.1 (high),
+GPT Astra 6.3 for OpenAI, for example Claude Opus 5.5 (high), GPT Astra 6.3 (high),
 and Gemini Neon (high).
 
 In T3 Code, use `orchestrator_capabilities` to resolve the models, then
@@ -42,7 +42,7 @@ Rounds: 2
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
 | Claude Opus 5.5 | 7/10 | 9/10 |
-| GPT Sol 6.1 | 8/10 | 10/10 |
+| GPT Astra 6.3 | 8/10 | 10/10 |
 | Gemini Neon | 7/10 | 9/10 |
 ```
 
