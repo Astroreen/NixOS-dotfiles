@@ -24,7 +24,7 @@
   writeDarwinBundle,
   xcbuild,
   fetchPnpmDeps,
-  pnpm_12,
+  t3code-pnpm ? callPackage ./pnpm.nix { },
   pnpmConfigHook,
   pnpmBuildHook,
   cacert,
@@ -39,7 +39,7 @@ stdenv.mkDerivation (
     electron = electron_44;
     # Upstream package.json requires Node.js 26; the nixpkgs default is still 24.
     nodejs = nodejs_26;
-    pnpm = pnpm_12;
+    pnpm = t3code-pnpm;
     nodeArch = stdenv.hostPlatform.node.arch;
     desktopIcon =
       if stdenv.hostPlatform.isDarwin then
@@ -110,7 +110,7 @@ stdenv.mkDerivation (
         ;
 
       fetcherVersion = 5;
-      hash = "sha256-HvjxL0wEpFsm0V9aWNeg8iIu2+xfRe7sCG+adt6PTxw=";
+      hash = "sha256-c+f8Ujd2FI5xXz8ulfLNQa0zY0VpFD1pTzRX7jLHO7Y=";
     };
 
     preBuild = ''
