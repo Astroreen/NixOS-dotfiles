@@ -19,6 +19,10 @@
     {
       "provider": "codex",
       "model": "gpt-6.1-sol"
+    },
+    {
+      "provider": "codex",
+      "model": "gpt-6.3-astra"
     }
   ],
   "storageCleanup": {
@@ -33,8 +37,23 @@
     "~/worktrees",
     "~/.worktrees"
   ],
+  "responseStreamingMode": "turn",
   "defaultAutoPull": true,
   "defaultModelSelection": {
+    "instanceId": "codex",
+    "model": "gpt-6.3-astra",
+    "options": [
+      {
+        "id": "reasoningEffort",
+        "value": "high"
+      },
+      {
+        "id": "serviceTier",
+        "value": "default"
+      }
+    ]
+  },
+  "fallbackModelSelection": {
     "instanceId": "claudeAgent",
     "model": "claude-opus-5-5"
   },
@@ -47,7 +66,8 @@
   "idleCompaction": "onReturn",
   "snoozeLimitedThreads": true,
   "autoResumeLimitedThreads": true,
-  "linkedEnvironmentsEnabled": true,
+  "threadGroupsEnabled": true,
+  "promptSuggestionsEnabled": false,
   "defaultTheme": "gruvbox",
   "defaultThreadEnvMode": "worktree",
   "textGenerationModelSelection": {

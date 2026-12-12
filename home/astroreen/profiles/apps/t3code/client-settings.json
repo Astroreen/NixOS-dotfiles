@@ -4,6 +4,7 @@
   "diffColorScheme": "red-green",
   "chatWidth": "comfortable",
   "htmlPreviewWidth": "chat",
+  "usageLimitsShowUsed": false,
   "effortDisplay": "label",
   "loadBalancingEnabled": true,
   "loadBalancingWeights": {},
@@ -52,8 +53,9 @@
   "sideThreadOpenTarget": "panel",
   "proactivePanelsEnabled": false,
   "showSkillsInSlashMenu": true,
-  "boringSidebarEnabled": false,
-  "boringSidebarMultilineRows": false,
+  "boringSidebarEnabled": true,
+  "boringSidebarMultilineRows": true,
+  "threadPopoutWindowsEnabled": true,
   "toolCallVisibility": "showAll",
   "screenReaderAnnouncements": "status",
   "screenReaderWindowTitle": false,
@@ -86,12 +88,12 @@
   "speechStreaming": true,
   "speechRemoveFillerWords": true,
   "speechPostProcessingPrompt": {
-    "customInstructions": "",
-    "mode": "default"
+    "mode": "default",
+    "customInstructions": ""
   },
   "speechCorrectionWord": "",
   "language": "en",
-  "snapShotEnabled": false,
+  "snapShotEnabled": true,
   "snapShotIncludeAccessibility": true,
   "snapShotShortcut": {
     "kind": "both-shift-keys"
@@ -101,8 +103,5 @@
   "snapShotFlash": true,
   "snapShotAnimations": true,
   "wordWrap": true,
-  "mathRenderingEnabled": true,
-  "contextWindowMeterEnabled": false,
-  "legacySidebarEnabled": false,
-  "planModeEnabled": false
+  "mathRenderingEnabled": true
 }

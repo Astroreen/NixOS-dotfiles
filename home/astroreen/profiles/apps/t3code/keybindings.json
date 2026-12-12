@@ -30,8 +30,8 @@
     "when": "terminalFocus && !isMac"
   },
   {
-    "key": "ctrl+enter",
     "command": "thread.steerQueuedMessage",
+    "key": "ctrl+enter",
     "when": "!terminalFocus && (!editableFocus || composerFocus) && (isMac || !composerFocus || composerEmpty)"
   },
   {
@@ -164,8 +164,8 @@
     "key": "mod+alt+b"
   },
   {
-    "key": "mod+alt+e",
-    "command": "rightPanel.toggleMaximized"
+    "command": "rightPanel.toggleMaximized",
+    "key": "mod+alt+e"
   },
   {
     "command": "composer.sendAndNewThread",
@@ -206,8 +206,8 @@
     "when": "terminalFocus"
   },
   {
-    "key": "mod+enter",
     "command": "composer.sendAndNextThread",
+    "key": "mod+enter",
     "when": "composerFocus && !draftThreadRoute && !turnRunning"
   },
   {
