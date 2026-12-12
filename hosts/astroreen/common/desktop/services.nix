@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ lib, ... }:
 {
   services = with lib; {
     xserver.enable = true;
@@ -29,8 +29,7 @@
       sddm.enableGnomeKeyring = true;
       gdm.enableGnomeKeyring = true;
       gdm-password.enableGnomeKeyring = true;
-      # Boot lockscreen (hyprlock) needs its own PAM service and unlocks
-      # login.keyring after SDDM autologin.
+      # The shells use login. Bare Hyprland uses hyprlock's own PAM service.
       hyprlock.enableGnomeKeyring = true;
     };
   };

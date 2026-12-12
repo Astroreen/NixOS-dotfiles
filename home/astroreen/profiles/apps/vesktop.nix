@@ -65,7 +65,7 @@ in
     defaultApplications."x-scheme-handler/discord" = "vesktop.desktop";
   };
 
-  # Launch only after boot hyprlock unlocks login.keyring via PAM.
+  # Launch only after PAM unlocks login.keyring.
   custom.hyprland.postUnlockExec = [ "[workspace 3 silent] vesktop" ];
 
   wayland.windowManager.hyprland.settings = {

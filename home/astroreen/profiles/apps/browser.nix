@@ -77,7 +77,7 @@ in
     noDisplay = true;
   };
 
-  # Launch only after boot hyprlock unlocks login.keyring via PAM; starting
+  # Launch only after PAM unlocks login.keyring; starting
   # Chromium behind the lockscreen triggers a stale gcr-prompter dialog.
   custom.hyprland.postUnlockExec = [ "[workspace 2 silent] ${startVivaldi}" ];
 
