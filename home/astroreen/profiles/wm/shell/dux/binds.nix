@@ -39,6 +39,8 @@ in
           description = "Lock screen";
           key = "SUPER + L";
           exec = ipc "lock lock";
+          # Also while Hyprland is locked without a lock surface (startup).
+          locked = true;
         };
         sessionMenu = {
           description = "Power / session menu";
