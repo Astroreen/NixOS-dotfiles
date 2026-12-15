@@ -7,8 +7,8 @@
 # this overlay once the flake's nixpkgs catches up.
 prev:
 let
-  version = "1.5.30";
-  buildId = "6516369450205184";
+  version = "1.5.31";
+  buildId = "6688508300099584";
   wholeVersion = "${version}-${buildId}";
 
   # Same asset URLs as pkgs/by-name/an/antigravity-cli in nixpkgs;
@@ -16,15 +16,15 @@ let
   sources = {
     x86_64-linux = {
       path = "linux-x64/cli_linux_x64.tar.gz";
-      hash = "sha512-ruqhN9AknL1PKVS8xtjUClAFW08BwytWUVmWPVk8VFaF8LU4iqlP4xPsdG3ig1mzVVQbdmIHuAT8ICyNF0ekkQ==";
+      hash = "sha512-uaxVGNEXqDoueFqdjoL5I6O5D8K6v0EvzpDTdNgmJ6G0DjtUiWQg5wsssuy92SuoPxSxQAylQ9N32hreNDe7mw==";
     };
     aarch64-linux = {
       path = "linux-arm/cli_linux_arm64.tar.gz";
-      hash = "sha512-3Nhfq5voPZGu7CF9sVvU0HVBilT4EWYMGlCppebJXZQh2sKtq2ZP9a3EHXBsAfUS1PNNrIM6USMl114hX4l/7Q==";
+      hash = "sha512-HZNW8BEE9DrYUQCa0K/Sjt+Qn+jj0hdGlxSEGkTjj3iGF0aPpGmQuVpT0+Vrf+NgK3bch4E2QhXd1tSYzRUnuQ==";
     };
     aarch64-darwin = {
       path = "darwin-arm/cli_mac_arm64.tar.gz";
-      hash = "sha512-eIQIRqvk7g48OhBFb5wLQNL9KxbsvGth7pz9jeZ7ROxhPgeJ24FZEiZg2ipmjeaBUBsyXdkFEDYWs+ff/cOH+g==";
+      hash = "sha512-ICAHXNmJFbZOnb6yNErXdOaxEZtWhHO0kulMeUPyUk2A0vmzH2hbHBqE5V2JyGSNnvjcayUiG9Pjlot7Afznaw==";
     };
   };
 
@@ -37,7 +37,7 @@ in
 
     src = prev.fetchurl {
       url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/${wholeVersion}/${source.path}";
-      hash = source.hash;
+      inherit (source) hash;
     };
 
     # `wholeVersion` feeds upstream's updateScript, which this overlay replaces.
