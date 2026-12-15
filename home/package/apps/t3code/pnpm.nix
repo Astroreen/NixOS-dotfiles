@@ -10,9 +10,17 @@
 # To update: srcHash from
 #   nix-prefetch-url --unpack https://github.com/pnpm/pnpm/archive/refs/tags/v<version>.tar.gz
 # then build and copy the cargoHash mismatch.
-{ callPackage, path }:
-callPackage (path + "/pkgs/development/tools/pnpm/generic-rust.nix") {
+{
+  callPackage,
+  path,
+  zstd,
+}:
+(callPackage (path + "/pkgs/development/tools/pnpm/generic-rust.nix") {
   version = "12.26.0";
   srcHash = "sha256-2tfLwn9otsByuIEozksOVV9f7jcPhIkVveMd6CfkQdc=";
   cargoHash = "sha256-VIwECY9es+86zTHN6nI+E8AakBn+1aB1+U0jbcV2H88=";
-}
+}).overrideAttrs
+  (old: {
+    # pnpm 12.26's zstd-sys uses pkg-config to find the system library.
+    buildInputs = old.buildInputs ++ [ zstd ];
+  })
