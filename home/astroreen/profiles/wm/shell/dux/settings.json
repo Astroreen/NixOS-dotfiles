@@ -304,7 +304,7 @@
     }
   ],
   "motionEffect": 0,
-  "notificationDedupeEnabled": false,
+  "notificationDedupeEnabled": true,
   "notificationPopupPosition": 3,
   "notificationShowTimeoutBar": true,
   "notificationTimeoutLow": 3000,
