@@ -2,18 +2,8 @@
   lib,
   config,
   pkgs,
-  inputs,
   ...
 }:
-let
-  opencodePackage =
-    inputs.opencode-v2.packages.${pkgs.stdenv.hostPlatform.system}.opencode.overrideAttrs
-      (old: {
-        postInstall = (old.postInstall or "") + ''
-          wrapProgram "$out"/bin/opencode --set OPENCODE_DISABLE_AUTOUPDATE true
-        '';
-      });
-in
 {
   imports = [
     ../../../../../modules/terminal/ai # default.nix of ai folder
@@ -33,17 +23,8 @@ in
     enable = true;
     enableMcpIntegration = true;
 
-    # OpenCode v2 from the upstream flake; nixpkgs still packages the v1 line
-    # (opencode-ai 1.19.0). t3code >= 0.0.46 reports opencode >= 2.0.18 as
-    # "supported" and 1.14.19-1.x as "graceful" (limited compatibility).
-    # OPENCODE_DISABLE_AUTOUPDATE keeps the nix-managed binary from
-    # self-updating (upstream opencode.nix does not set it).
-    #
-    # opencode-task-fallback.patch is deliberately NOT applied: it targets the
-    # v1 source layout (packages/opencode/src/tool/*) and v2 rewrote the
-    # subagent/job lifecycle (packages/core/src/session/subagent-completion.ts).
-    # The fallback-abort flow must be re-verified against v2 before porting it.
-    package = opencodePackage;
+    # The nixpkgs-cli wrapper sets OPENCODE_DISABLE_AUTOUPDATE.
+    package = pkgs.opencode;
 
     settings = {
       # Yolo: stop permission prompts. Only external_directory (and doom_loop)

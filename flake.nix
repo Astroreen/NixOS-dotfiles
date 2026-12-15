@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-25.11"; # Keep stable as fallback or for servers
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11"; # Keep stable as fallback or for servers
 
     # Current CLI packages with their matching toolchains (Tailscale 1.104.7
     # needs Go 1.27.4). Keep the rest of the system on the main nixpkgs pin.
@@ -45,7 +45,7 @@
     # (master needed go 1.27.3 while nixpkgs had 1.27.1). Bump the tag together
     # with `update-flake`.
     dux-shell = {
-      url = "github:duxlabs-dev/dux-shell/v2.0.0";
+      url = "github:duxlabs-dev/dux-shell/v2.1.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -90,13 +90,6 @@
       url = "github:BlueManCZ/hyprmod";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # OpenCode v2 (npm @opencode/cli line). nixpkgs still packages the v1 line
-    # (opencode-ai 1.19.0), but t3code >= 0.0.46 marks opencode >= 2.0.18 as
-    # "supported" and 1.14.19-1.x as "graceful" (limited compatibility) in its
-    # driver matrix. Upstream ships Nix expressions since v2; the tag pins the
-    # release that also locks node_modules hashes (nix/hashes.json).
-    opencode-v2.url = "github:anomalyco/opencode/v2.2.1";
 
     # Nixdatifier: tray app for NixOS generations, diffs and flake input updates.
     # Imported via its Home Manager module in home/astroreen/profiles/apps/nixdatifier.nix.
@@ -221,12 +214,10 @@
         {
           host = "laptop";
           username = "astroreen";
-          extraModules = [ inputs.hyprland.nixosModules.default ];
         }
         {
           host = "pc";
           username = "astroreen";
-          extraModules = [ inputs.hyprland.nixosModules.default ];
         }
         {
           host = "aktkc";

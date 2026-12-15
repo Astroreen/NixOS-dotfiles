@@ -120,10 +120,7 @@ in
       enable = true;
       # QML patch: player names come from desktop entries, so an app
       # reporting its app id as MPRIS identity still shows a readable name.
-      # Go patch: `dms screenshot` rotated already-rotated Hyprland 0.57
-      # screencopy frames again, turning 90/270 degree monitors sideways.
       package = inputs.dux-shell.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [ ./screencopy-transform.patch ];
         postInstall = old.postInstall + ''
           patch -d $out/share/quickshell/dms -p1 < ${./mpris-display-name.patch}
         '';

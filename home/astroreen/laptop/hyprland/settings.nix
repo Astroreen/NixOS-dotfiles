@@ -1,17 +1,12 @@
 {
-  # hl.monitor() takes a dispatcher-style object, not a raw hyprlang
-  # comma-separated string - passing the whole legacy "name,mode,pos,scale"
-  # string as one argument produced `hl.monitor("eDP-1,1920x1080@165,0x0,1")`
-  # in the generated Lua, which either throws (indexing a string like a
-  # table) or silently no-ops under the Lua provider, the same class of bug
-  # as the old `hyprctl dispatch <string>` syntax being invalid post-Lua-
-  # migration (see home/astroreen/pc/hyprland/settings.nix comments).
+  # The panel can show a custom 1080p mode unscaled in the top left.
+  # Native scanout at 4/3 scale keeps the logical desktop at 1920x1080.
   monitor = [
     {
       output = "eDP-1";
-      mode = "1920x1080@165";
+      mode = "2560x1440@165";
       position = "0x0";
-      scale = "1";
+      scale = "1.3333334";
     }
   ];
 
@@ -40,7 +35,7 @@
     cursor.no_hardware_cursors = 0;
   };
 
-  # Same class of bug as `monitor` above: hl.gesture() needs a real Lua
+  # hl.gesture() needs a real Lua
   # table, not the old hyprlang comma-string. A raw string like
   # "4, horizontal, workspace" gets transliterated verbatim into
   # `hl.gesture("4, horizontal, workspace")`, which is a Lua string, not

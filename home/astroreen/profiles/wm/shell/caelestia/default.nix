@@ -36,9 +36,6 @@ in
     programs.caelestia.systemd.target = "hyprland-session.target";
 
     custom.caelestia = {
-      # Same NVENC/FFmpeg fix as programs.gpu-screen-recorder in
-      # hosts/astroreen/profiles/wm/hyprland
-      recorderPackage = lib.mkDefault (pkgs.gpu-screen-recorder.override { ffmpeg = pkgs.ffmpeg_8; });
       # The bundled password stack authenticates but omits GNOME Keyring.
       # Use the same NixOS login PAM service as Dux for password unlocks.
       package = caelestiaShellPkg.overrideAttrs (old: {
