@@ -16,16 +16,16 @@
   stdenvNoCC,
 }:
 let
-  version = "1.0.151";
+  version = "1.0.161";
 
   sources = {
     x86_64-linux = {
       platform = "linux-x64";
-      hash = "sha256-KYUZVeyxfqZDaceCsuRrJEWZ6IZA1KO1QxqvZpFlnpk=";
+      hash = "sha256-VmzFpGHulrJf/aPRgaGoAJWQaJropTQmc3p+XehOvR8=";
     };
     aarch64-linux = {
       platform = "linux-arm64";
-      hash = "sha256-wUIpT6QNoSrR+MRTBwmcPTxJn5/dnBsMCGmRlj2ubrg=";
+      hash = "sha256-C886HIiTFX3NS1EDbh4IaoKW7HoLXF+tGuohj0xY0FA=";
     };
   };
 

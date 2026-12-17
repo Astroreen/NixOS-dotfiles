@@ -8,7 +8,7 @@ reads it to review the work without reproducing anything.
 
 Use it when the owner asks to show the changes ("покажи, что изменилось", "до и после",
 "сделай страницу/артефакт с изменениями"), and offer it in one line after a batch of several
-user-visible PRs. For one small change, screenshots in the reply (`catch-up`) are enough.
+user-visible PRs. For one small change, screenshots in the reply are enough.
 
 `template.html` and `build.py` sit next to this file (`~/.claude/skills/changes-page/` or
 `~/.config/opencode/skills/changes-page/`), the video tools in `video/`. Never hand-write the page:
