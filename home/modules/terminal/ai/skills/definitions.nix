@@ -134,9 +134,6 @@
   annotations = {
     description = "Triage a batch of T3 preview annotations — classify, answer questions first, group into PRs, verify each fix in the preview. Use when a message carries several `preview-annotation` links.";
   };
-  catch-up = {
-    description = "Recap of a thread for an owner who forgot it — what was asked, done, decided, how it works now, what waits for them; optional before/after screenshots. Use for \"я забыл\", \"что было сделано\", \"что осталось\", \"покажи картинками\".";
-  };
   changes-page = {
     description = "Published before/after page of a branch or a batch of PRs — per change what it is, was/now, why, paired screenshots with red frames, how to use; contents menu on the left; later review rounds as coloured rounds with their own ask, video check and agent decisions. Use for \"покажи, что изменилось\", \"до и после\", \"страница/артефакт с изменениями\", новый круг правок к той же пачке PR.";
   };
@@ -159,6 +156,10 @@
   # From github:t3dotgg/tstack (MIT).
   babysit-pr = {
     description = "Monitor a pull request through review and CI. Use when the user asks to monitor, watch, or babysit a PR.";
+    license = "MIT";
+  };
+  catch-up = {
+    description = "Trigger this if the user says 'catch up' or 'catch me up'.";
     license = "MIT";
   };
   council = {

@@ -41,10 +41,9 @@ _: {
     skill = {
       # Bundled local skills (home/modules/terminal/ai/skills/<name>) to deploy.
       local.include = [
-        # Disabled as unused in T3 Code (2026-11-09..23): annotations, catch-up,
+        # Disabled as unused in T3 Code (2026-11-09..23): annotations,
         # design-taste-frontend, tips, spike, simplify-diff, review-loop.
         # "annotations"
-        # "catch-up"
         "changes-page"
         # "orchestrate"
         "timesheet"
@@ -72,6 +71,7 @@ _: {
 
         # tstack PR/review workflow skills (from github:t3dotgg/tstack, adapted for T3 Code)
         "babysit-pr"
+        "catch-up"
         "council"
         "file-pr"
         "full-send"

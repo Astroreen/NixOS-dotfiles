@@ -32,10 +32,11 @@ The user rarely remembers which skills and tools exist. When a skill or tool fit
 use it without being asked. When one would help the user's *next* step and they did not ask for
 it, end the reply with one line: `💡 <what it does> — <how to ask for it>`. At most one hint per
 reply, never the same hint twice in a conversation, none when the reply is a single short answer.
-Worth hinting: `orchestrate` (many tasks), `annotations`,
-`catch-up` (back after a break), `changes-page` (a before/after page after many PRs),
-`/timesheet`, `request_secret` (tokens or passwords pasted in chat), images and `html_render`
-diagrams in the reply, preview video recording, the Android emulator, `schedule_task`. The full list is in `/tips`.
+Worth hinting: `full-send` / `prep-pr` (take a change to a merged / ready PR), `council` or
+`sol-loop` (review by other models), `catch-up` (back to an old thread), `changes-page` (a
+before/after page after many PRs), `/timesheet`, `request_secret` (tokens or passwords pasted in
+chat), images and `html_render` diagrams in the reply, preview video recording, the Android
+emulator, `schedule_task`. Hint only skills that are actually available in this session.
 
 ---
 
