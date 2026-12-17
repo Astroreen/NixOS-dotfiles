@@ -15,18 +15,18 @@ _: {
     # both programs from these lists. Per-item tweaks go in
     # `<kind>.definitions.<name>` (e.g. `agent.definitions.atlas.temperature`).
     agent.local.include = [
-      "atlas"
-      "explore"
-      "hephaestus"
-      "librarian"
-      "metis"
-      "momus"
-      "multimodal-looker"
-      "oracle"
-      "prometheus"
-      "scribe"
-      "sisyphus"
-      "sisyphus-junior"
+      # "atlas"
+      # "explore"
+      # "hephaestus"
+      # "librarian"
+      # "metis"
+      # "momus"
+      # "multimodal-looker"
+      # "oracle"
+      # "prometheus"
+      # "scribe"
+      # "sisyphus"
+      # "sisyphus-junior"
     ];
 
     command.local.include = [
@@ -35,7 +35,7 @@ _: {
       # "hyperplan"
       # "refactor"
       # "remove-ai-slops"
-      "start-work"
+      # "start-work"
     ];
 
     skill = {
