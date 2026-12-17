@@ -46,19 +46,19 @@ _: {
         # "annotations"
         # "catch-up"
         "changes-page"
-        "orchestrate"
+        # "orchestrate"
         "timesheet"
         # "tips"
-        "commit-message"
+        # "commit-message"
         # "design-taste-frontend"
-        "docx"
+        # "docx"
         # "spike"
 
         # review before the PR, for every CLI (built-in /code-review,
         # /simplify, /security-review are Claude-only)
-        "self-review"
+        # "self-review"
         # "simplify-diff"
-        "security-check"
+        # "security-check"
         # "review-loop"
         # "subagent-driven-development"
         # "systematic-debugging"
@@ -67,7 +67,7 @@ _: {
         # user-invoked: its SKILL.md sets disable-model-invocation, so the model
         # never auto-loads it (pick it via /skills or @unslop); from
         # github:cursor/plugins pstack/skills/unslop
-        "unslop"
+        # "unslop"
         # "verify-before-done"
 
         # tstack PR/review workflow skills (from github:t3dotgg/tstack, adapted for T3 Code)
@@ -138,7 +138,7 @@ _: {
           # Disabled as unused in T3 Code (2026-11-09..23): handoff.
           # "handoff"
           # "writing-for-agents"
-          "wait-what"
+          # "wait-what"
         ];
       };
     };
