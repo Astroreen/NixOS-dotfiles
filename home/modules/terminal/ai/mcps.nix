@@ -9,6 +9,25 @@ let
       description = "For fetching relevant documentation";
     };
 
+    drawio = {
+      command = "pnpm";
+      args = [
+        "dlx"
+        "@drawio/mcp"
+      ];
+      description = "Draw.io diagram interactions";
+    };
+
+    boat-docs = {
+      type = "http";
+      url = "https://docs.boat.dev/mcp";
+      description = "Boat.dev cloud sandbox documentation search";
+    };
+  };
+
+  # Disabled by default (enable per host with `programs.mcp.servers.<name>.disabled = false`,
+  # or via its dedicated module such as `custom.ai.boat.enable = true` for `t3boat`).
+  disabledServers = {
     youtube-transcript = {
       command = "docker";
       args = [
@@ -35,25 +54,6 @@ let
       description = "Excel spreadsheet interactions";
     };
 
-    drawio = {
-      command = "pnpm";
-      args = [
-        "dlx"
-        "@drawio/mcp"
-      ];
-      description = "Draw.io diagram interactions";
-    };
-
-    boat-docs = {
-      type = "http";
-      url = "https://docs.boat.dev/mcp";
-      description = "Boat.dev cloud sandbox documentation search";
-    };
-  };
-
-  # Disabled by default (enable per host with `programs.mcp.servers.<name>.disabled = false`,
-  # or via its dedicated module such as `custom.ai.boat.enable = true` for `t3boat`).
-  disabledServers = {
     playwright = {
       command = "docker";
       args = [
