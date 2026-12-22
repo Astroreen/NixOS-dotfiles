@@ -283,6 +283,7 @@ in
         );
         KillMode = "mixed";
         OOMPolicy = "continue";
+        ManagedOOMPreference = "omit";
         Restart = cfg.service.restart;
         RestartSec = cfg.service.restartSec;
       };
