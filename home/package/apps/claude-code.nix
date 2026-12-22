@@ -22,12 +22,12 @@
 #   nix hash convert --hash-algo sha256 --to sri <checksum>
 # and refresh both below.
 let
-  version = "2.1.347";
+  version = "2.1.355";
 
   # Same platform key scheme nixpkgs' claude-code/package.nix uses.
   platformKey = "${stdenv.hostPlatform.node.platform}-${stdenv.hostPlatform.node.arch}";
   checksums = {
-    "linux-x64" = "sha256-SKOi3F0uOEaKB7veJZCwQ8GFqpmoFoyAjrhDcyCNUz4=";
+    "linux-x64" = "sha256-4OTGLF2cmua4xmEEqz3tyonYtwL93SGiGaROSlehhCY=";
   };
 
   baseUrl = "https://downloads.claude.ai/claude-code-releases";
