@@ -47,6 +47,10 @@ EXCLUDED_PATHS: dict[str, tuple[str, ...]] = {
         # ("••••••"); syncing them overwrites other hosts' hubs and leaves
         # hosts without the local .bin file reporting "No management key configured."
         "usageLimitSources",
+        # Managed declaratively by custom.t3code.enableMcpIntegration (from
+        # programs.mcp.servers, which may contain host-specific /nix/store paths)
+        # and/or per-host UI entries backed by ~/.t3/userdata/secrets/mcp-*.
+        "mcpServers",
     ),
     "client-settings.json": (
         "onboardingCompletedAt",  # per-install state
