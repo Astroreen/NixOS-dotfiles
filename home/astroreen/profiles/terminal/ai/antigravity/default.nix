@@ -52,17 +52,22 @@ let
   agy = (import ../../../../../../overlays/antigravity-cli.nix pkgs).antigravity-cli;
 
   t3StateDir = config.custom.t3code.stateDir or "${config.home.homeDirectory}/.t3/userdata";
+  t3CodeOwnsMcp =
+    (config.custom.t3code.enable or false) && (config.custom.t3code.enableMcpIntegration or false);
 
-  # Explicit T3 Code Antigravity provider instance IDs that should receive MCP
-  # servers. T3 computes each profile directory as sha256(instanceId) and
-  # disables Antigravity text generation on any profile with a non-empty
-  # mcp_config.json, so we only target the interactive chat instance declared
-  # in home/astroreen/profiles/apps/t3code/settings.json (text generation uses
-  # Codex) and pre-populate it before T3's first run.
+  # Explicit T3 Code Antigravity provider instance IDs that receive MCP servers
+  # when T3 Code's own `enableMcpIntegration` is off. T3 computes each profile
+  # directory as sha256(instanceId) and skips injecting any server already
+  # listed in that profile's mcp_config.json; when `enableMcpIntegration` is on,
+  # T3 Code injects servers from `settings.json` directly (so per-project and
+  # per-thread toggles work) and we clean up our previously Nix-managed entries
+  # from these T3 profile dirs while leaving standalone `~/.gemini/config` alone.
   t3AntigravityInstances = [ "antigravity" ];
   t3AntigravityConfigDirs = map (
     id: "${t3StateDir}/providers/antigravity/${builtins.hashString "sha256" id}/config"
   ) t3AntigravityInstances;
+
+  emptyMcpPayload = pkgs.writeText "antigravity-mcp-servers-empty.json" "{}";
 
   enabledMcpServers = lib.filterAttrs (_: s: !(s.disabled or false) && (s.enabled or null) != false) (
     config.programs.mcp.servers or { }
@@ -123,16 +128,20 @@ in
       mv "$cfg.tmp" "$cfg"
     '';
 
-    # Sync enabled `programs.mcp.servers` into standalone ~/.gemini/config and
-    # the explicitly selected T3 Code Antigravity provider profile(s)
-    # (pre-created by deterministic sha256(instanceId) so fresh hosts have MCP
-    # ready on first launch without touching unrelated profiles).
+    # Sync enabled `programs.mcp.servers` into standalone ~/.gemini/config, and
+    # into T3 Code's Antigravity provider profile(s) only when T3 Code's own
+    # `enableMcpIntegration` is off (when it is on, remove any previously
+    # Nix-managed entries from T3's profile so T3 owns them via settings.json).
     antigravityMcpServers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       (
         umask 077
         ${python} ${./sync-mcp-json.py} "$HOME/.gemini/config" ${agyMcpPayload}
         ${lib.concatMapStringsSep "\n        " (
-          dir: "${python} ${./sync-mcp-json.py} ${lib.escapeShellArg dir} ${agyMcpPayload}"
+          dir:
+          if t3CodeOwnsMcp then
+            "if [ -s ${lib.escapeShellArg "${dir}/.nix-managed-mcp"} ]; then ${python} ${./sync-mcp-json.py} ${lib.escapeShellArg dir} ${emptyMcpPayload}; fi"
+          else
+            "${python} ${./sync-mcp-json.py} ${lib.escapeShellArg dir} ${agyMcpPayload}"
         ) t3AntigravityConfigDirs}
       )
     '';

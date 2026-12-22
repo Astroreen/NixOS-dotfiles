@@ -77,6 +77,7 @@ in
 {
   imports = [
     ./android.nix
+    ./mcp.nix
     ./tailscale-serve.nix
   ];
 

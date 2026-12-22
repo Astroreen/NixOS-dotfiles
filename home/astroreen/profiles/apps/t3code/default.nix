@@ -25,9 +25,16 @@
 
     # Declarative subset of settings.json (declarative top-level keys win on
     # merge). project*Overrides / defaultThemeSetAt / environmentIcon /
-    # usageLimitSources are intentionally omitted: host-specific, service-managed,
-    # or backed by per-host secret files.
+    # usageLimitSources / mcpServers are intentionally omitted: host-specific,
+    # service-managed, backed by per-host secret files, or synced via
+    # `enableMcpIntegration` below.
     settingsFile = ./settings.json;
+
+    # Sync Home Manager `programs.mcp.servers` into settings.json (`mcpServers`):
+    # enabled servers land with `enabled = true` and disabled servers with
+    # `enabled = false` so they remain toggleable per project/thread in T3 Code's
+    # UI. Existing UI/manual entries are preserved.
+    enableMcpIntegration = lib.mkDefault true;
 
     # Desktop UI settings (fonts, contrast, diff layout, notifications, ...),
     # minus onboarding/browser-profile/per-project keys.
