@@ -35,6 +35,31 @@
     "when": "!terminalFocus && (!editableFocus || composerFocus) && (isMac || !composerFocus || composerEmpty)"
   },
   {
+    "key": "ctrl+shift+,",
+    "command": "composer.decreaseEffort",
+    "when": "!terminalFocus && !previewFocus && (!editableFocus || composerFocus)"
+  },
+  {
+    "key": "ctrl+shift+.",
+    "command": "composer.increaseEffort",
+    "when": "!terminalFocus && !previewFocus && (!editableFocus || composerFocus)"
+  },
+  {
+    "key": "ctrl+shift+tab",
+    "command": "thread.recent.previous",
+    "when": "isDesktop"
+  },
+  {
+    "key": "ctrl+tab",
+    "command": "thread.recent.next",
+    "when": "isDesktop"
+  },
+  {
+    "key": "escape",
+    "command": "thread.stop",
+    "when": "!terminalFocus && !previewFocus && (!editableFocus || (composerFocus && composerEmpty))"
+  },
+  {
     "command": "workspace.focusNext",
     "key": "f6"
   },
@@ -153,6 +178,16 @@
     "command": "navigation.forward",
     "key": "mod+]",
     "when": "!terminalFocus"
+  },
+  {
+    "key": "mod+alt+3",
+    "command": "usage.period.month",
+    "when": "usagePageOpen && isMac"
+  },
+  {
+    "key": "mod+alt+4",
+    "command": "usage.period.quarter",
+    "when": "usagePageOpen && isMac"
   },
   {
     "command": "theme.select",
@@ -293,9 +328,19 @@
     "when": "usagePageOpen"
   },
   {
+    "key": "mod+shift+3",
+    "command": "usage.period.month",
+    "when": "usagePageOpen && !isMac"
+  },
+  {
     "command": "usage.period.quarter",
     "key": "mod+shift+4",
     "when": "usagePageOpen"
+  },
+  {
+    "key": "mod+shift+4",
+    "command": "usage.period.quarter",
+    "when": "usagePageOpen && !isMac"
   },
   {
     "command": "thread.previous",
