@@ -66,6 +66,7 @@
   "idleCompaction": "onReturn",
   "snoozeLimitedThreads": true,
   "autoResumeLimitedThreads": true,
+  "linkedEnvironmentsEnabled": true,
   "threadGroupsEnabled": true,
   "promptSuggestionsEnabled": false,
   "defaultTheme": "gruvbox",
