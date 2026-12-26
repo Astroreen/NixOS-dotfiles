@@ -115,10 +115,17 @@ let
   };
 in
 {
-  programs.mcp = {
+  options.custom.ai.disableExternalMcp = lib.mkEnableOption ''
+    disabling external MCP servers for local agents, including project servers
+    in Claude and existing manual Codex and Antigravity entries
+  '';
+
+  config.programs.mcp = {
     enable = true;
     servers =
-      lib.mapAttrs (_: v: { disabled = lib.mkDefault false; } // v) enabledServers
+      lib.mapAttrs (
+        _: v: { disabled = lib.mkDefault config.custom.ai.disableExternalMcp; } // v
+      ) enabledServers
       // lib.mapAttrs (_: v: { disabled = lib.mkDefault true; } // v) disabledServers;
   };
 }

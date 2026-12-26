@@ -6,6 +6,9 @@ _: {
     ../profiles/terminal/dictation # Only its transcription server, see below
   ];
 
+  # No external MCP processes per agent. T3 still supplies its control channel.
+  custom.ai.disableExternalMcp = true;
+
   # faster-whisper server on the RTX 4080 SUPER for the desktops' dictation in
   # `remote` mode and the Astro dashboard. 0.0.0.0: the host firewall keeps it
   # tailnet-only.

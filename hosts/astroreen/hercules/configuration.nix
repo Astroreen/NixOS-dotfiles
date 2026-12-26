@@ -5,6 +5,7 @@
     ../common/server # Server layer: disko, GRUB, hardening, agent, containers, backup
 
     ./nvidia.nix # RTX 4080 SUPER for GPU services
+    ./t3-memory.nix
     ./github-runners.nix # Light GitHub Actions runner for Caspian ERP text/script checks
     ../profiles/server/cliproxyapi.nix # CLIProxyAPI subscription proxy (:8317, tailnet-only)
     ../profiles/server/boat-proxy.nix # Boat.dev API key-injecting proxy (:8318, tailnet-only)
@@ -30,10 +31,19 @@
   networking.hostName = "hercules";
 
   # The builder agents (user.slice) and light CI runner (caspian.slice) are
-  # capped below; the rest of the overflow goes to zram (zstd, ~3-4x). The zram
+  # capped below. Prefer zram to encrypted NVMe overflow. The zram
   # device size is a cap on uncompressed data, not reserved memory.
   zramSwap.memoryPercent = 100;
-  boot.kernel.sysctl."vm.swappiness" = 150; # Swap to zram is cheap: prefer it to dropping page cache
+  boot.kernel.sysctl."vm.swappiness" = 100;
+  boot.kernelModules = [ "loop" ];
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 32 * 1024;
+      priority = 1; # zram has priority 5
+      randomEncryption.enable = true;
+    }
+  ];
 
   systemd = {
     services = {
@@ -58,24 +68,16 @@
     # DNS for the LAN and exit-node clients, tailscaled, Docker services: ~2.5-4G
     # at rest) are reclaimed last (system MemoryLow below).
     #
-    # Hard ceiling of the workload on 32 GB RAM (+ 31.2 GiB zstd zram at ~3-4x),
-    # so the host never saturates RAM/zram and Pi-hole/SSH stay responsive (load
-    # 270 on 28 threads took the LAN down, 2026-10-31). The builder agents (T3,
-    # user.slice) and light CI runner (caspian.slice) share CPUs 0-22 (23 of 28
-    # threads, ~82%); E-cores 23-27 stay for system.slice. Explicit MemorySwapMax
-    # keeps compressed zram (~4-6G RAM at 16-20G swap) from filling 100% globally.
-    #
-    # user.slice (22G/24G, 20G swap) sits above app-t3code.slice (18G/20G, 16G
-    # swap) so agents hit their own ceiling before user.slice ever throttles SSH
-    # sessions or the t3code.service daemon (~2G non-agent headroom: 20G + 2G <=
-    # 22G MemoryHigh).
+    # Keep CPUs 23-27 for system services. Give SSH and the T3 server
+    # headroom above the agents, including 4 GiB of swap. Swap limits
+    # include both zram and disk, so the agents can reach the NVMe tier.
     slices = {
       system.sliceConfig.MemoryLow = "3G";
       user.sliceConfig = {
         AllowedCPUs = "0-22";
         MemoryHigh = "22G";
         MemoryMax = "24G";
-        MemorySwapMax = "20G";
+        MemorySwapMax = "44G";
       };
       caspian.sliceConfig = {
         AllowedCPUs = "0-22";
@@ -101,7 +103,7 @@
       sliceConfig = {
         MemoryHigh = "18G";
         MemoryMax = "20G";
-        MemorySwapMax = "16G";
+        MemorySwapMax = "40G";
         ManagedOOMMemoryPressure = "kill";
         ManagedOOMSwap = "kill";
       };

@@ -41,6 +41,10 @@ for name in sorted(desired.keys()):
     servers[name] = desired[name]
     managed_now.append(name)
 
+if "--disable-all" in sys.argv[3:]:
+    for server in servers.values():
+        server["disabled"] = True
+
 tmp_path = cfg_path.with_suffix(".json.tmp")
 tmp_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 tmp_path.replace(cfg_path)

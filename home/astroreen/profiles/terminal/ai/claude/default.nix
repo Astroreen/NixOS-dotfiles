@@ -38,10 +38,9 @@ let
   claudeFixed = pkgs.writeShellScriptBin "claude" ''
     # Call the upstream launcher (sets required PATH/env).
     # --mcp-config is variadic, so we pass it as a single token with '='.
-    # No --strict-mcp-config: project `.mcp.json` servers must load too
-    # (tracked per repo, so they reach T3 Code worktrees).
+    # Strict mode skips project .mcp.json files in every worktree.
     exec -a "$0" ${claudeCode}/bin/claude \
-      --mcp-config=${mcpConfigDir}/.mcp.json \
+      ${lib.optionalString config.custom.ai.disableExternalMcp "--strict-mcp-config"} --mcp-config=${mcpConfigDir}/.mcp.json \
       "$@"
   '';
 in
@@ -68,15 +67,22 @@ in
   };
 
   # Default model for `claude` and T3 Code's Claude provider. Claude Code
-  # writes ~/.claude/settings.json itself (theme, MCP approvals), so only the
-  # `model` key is merged in instead of managing the file.
+  # writes ~/.claude/settings.json itself. Keep unrelated keys intact.
+  # "claude mcp list" also consults project approvals despite strict mode.
   home.activation.claudeDefaultModel = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     (
       umask 077
       cfg="$HOME/.claude/settings.json"
       mkdir -p "$HOME/.claude"
       [ -s "$cfg" ] || echo '{}' > "$cfg"
-      ${lib.getExe pkgs.jq} '.model = "claude-opus-5-5"' "$cfg" > "$cfg.tmp"
+      ${lib.getExe pkgs.jq} '
+        .model = "claude-opus-5-5"
+        ${lib.optionalString config.custom.ai.disableExternalMcp ''
+          | .disabledMcpjsonServers = (((.disabledMcpjsonServers // []) + (.enabledMcpjsonServers // [])) | unique)
+          | .enabledMcpjsonServers = []
+          | .enableAllProjectMcpServers = false
+        ''}
+      ' "$cfg" > "$cfg.tmp"
       mv "$cfg.tmp" "$cfg"
     )
   '';

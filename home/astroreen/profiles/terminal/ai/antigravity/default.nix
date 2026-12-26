@@ -135,7 +135,7 @@ in
     antigravityMcpServers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       (
         umask 077
-        ${python} ${./sync-mcp-json.py} "$HOME/.gemini/config" ${agyMcpPayload}
+        ${python} ${./sync-mcp-json.py} "$HOME/.gemini/config" ${agyMcpPayload} ${lib.optionalString config.custom.ai.disableExternalMcp "--disable-all"}
         ${lib.concatMapStringsSep "\n        " (
           dir:
           if t3CodeOwnsMcp then
