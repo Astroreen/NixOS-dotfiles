@@ -63,6 +63,11 @@ for name in sorted(desired.keys()):
     mcp_servers[name] = tbl
     managed_now.append(name)
 
+# Keep manually configured servers and credentials available for re-enabling.
+if "--disable-all" in sys.argv[4:]:
+    for server in mcp_servers.values():
+        server["enabled"] = False
+
 if len(mcp_servers) == 0 and "mcp_servers" in doc:
     del doc["mcp_servers"]
 

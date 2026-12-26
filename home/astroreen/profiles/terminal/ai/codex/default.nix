@@ -107,7 +107,7 @@ in
       (
         umask 077
         mkdir -p "$HOME/.codex"
-        ${lib.getExe pythonWithTomlkit} ${./sync-mcp-toml.py} "$HOME/.codex/config.toml" "$HOME/.codex/.nix-managed-mcp" ${codexMcpPayload}
+        ${lib.getExe pythonWithTomlkit} ${./sync-mcp-toml.py} "$HOME/.codex/config.toml" "$HOME/.codex/.nix-managed-mcp" ${codexMcpPayload} ${lib.optionalString config.custom.ai.disableExternalMcp "--disable-all"}
       )
     '';
   };
