@@ -8,7 +8,7 @@
 # One-time setup on hercules:
 #   1. Sign in directly to boat.dev and create a scoped API key:
 #        boat onboard
-#        boat api-key create t3boat --preset ci
+#        boat api-key create boat-cli --preset ci
 #   2. Store the Boat API key root-only without recording it in shell history:
 #        IFS= read -rs key && printf '%s' "$key" | sudo install -D -m 600 /dev/stdin /var/lib/secrets/boat-api-key && unset key
 #   3. Generate the dedicated client bearer token and copy it to astroreen on each host:
@@ -19,7 +19,7 @@
 #   4. Start the proxy (also starts boat-proxy-tailscale-serve):
 #        sudo systemctl start boat-proxy
 #   5. Verify from any tailnet host:
-#        t3boat-mcp doctor
+#        boat list
 _: {
   imports = [
     ../../../modules/server/boat-proxy.nix

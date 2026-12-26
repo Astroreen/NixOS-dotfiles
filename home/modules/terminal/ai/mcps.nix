@@ -25,8 +25,7 @@ let
     };
   };
 
-  # Disabled by default (enable per host with `programs.mcp.servers.<name>.disabled = false`,
-  # or via its dedicated module such as `custom.ai.boat.enable = true` for `t3boat`).
+  # Enable per host with programs.mcp.servers.<name>.disabled = false.
   disabledServers = {
     youtube-transcript = {
       command = "docker";
@@ -112,12 +111,6 @@ let
         "mcp"
       ];
       description = "Reverse engineering of binaries, APK, Electron, .NET";
-    };
-
-    t3boat = {
-      command = "t3boat-mcp";
-      args = [ ];
-      description = "Boot ephemeral boat.dev sandboxes as linked T3 Code environments";
     };
   };
 in

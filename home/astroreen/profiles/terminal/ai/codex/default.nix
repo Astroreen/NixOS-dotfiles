@@ -36,13 +36,6 @@ let
   # the configured model as the default).
   model = "gpt-6.2-sol";
 
-  # Long-running MCP tools exceed Codex's 60s default tool timeout:
-  # `boat_sandbox_create` boots and provisions a VM in 1-4 minutes and
-  # `boat_sandbox_exec` allows up to 600s.
-  codexToolTimeouts = {
-    t3boat = 600;
-  };
-
   enabledMcpServers = lib.filterAttrs (_: s: !(s.disabled or false) && (s.enabled or null) != false) (
     config.programs.mcp.servers or { }
   );
@@ -56,28 +49,23 @@ let
             inherit pkgs name;
           } rawServer;
         in
-        (
-          if (s.url or null) != null then
-            {
-              inherit (s) url;
-            }
-            // lib.optionalAttrs ((s.headers or { }) != { }) {
-              http_headers = s.headers;
-            }
-          else
-            {
-              inherit (s) command;
-            }
-            // lib.optionalAttrs ((s.args or [ ]) != [ ]) {
-              inherit (s) args;
-            }
-            // lib.optionalAttrs ((s.env or { }) != { }) {
-              inherit (s) env;
-            }
-        )
-        // lib.optionalAttrs (codexToolTimeouts ? ${name}) {
-          tool_timeout_sec = codexToolTimeouts.${name};
-        }
+        if (s.url or null) != null then
+          {
+            inherit (s) url;
+          }
+          // lib.optionalAttrs ((s.headers or { }) != { }) {
+            http_headers = s.headers;
+          }
+        else
+          {
+            inherit (s) command;
+          }
+          // lib.optionalAttrs ((s.args or [ ]) != [ ]) {
+            inherit (s) args;
+          }
+          // lib.optionalAttrs ((s.env or { }) != { }) {
+            inherit (s) env;
+          }
       ) enabledMcpServers
     )
   );
