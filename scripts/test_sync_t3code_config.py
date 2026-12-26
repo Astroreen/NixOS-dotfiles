@@ -170,11 +170,11 @@ class SyncT3CodeConfigTests(unittest.TestCase):
                         "headers": [],
                     },
                 },
-                "t3boat": {
+                "example": {
                     "enabled": True,
                     "transport": {
                         "type": "stdio",
-                        "command": "/nix/store/fake-t3boat-mcp/bin/t3boat-mcp",
+                        "command": "/nix/store/fake-example-mcp/bin/example-mcp",
                         "args": [],
                         "env": [],
                     },

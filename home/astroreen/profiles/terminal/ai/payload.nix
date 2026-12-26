@@ -81,7 +81,7 @@ _: {
         "sol-loop"
         "takeover"
 
-        # boat.dev ephemeral cloud sandbox orchestration via t3boat MCP
+        # Local agent with a remote Boat SSH workspace
         "orchestrate-boat-sandboxes"
       ];
 
