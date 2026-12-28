@@ -18,14 +18,18 @@ merge it. An explicit "prep pr" request authorizes this work without a separate
 
 1. **Finish the change:** Create a branch if on the default branch. Make the
    smallest change that solves the goal.
-2. **Prove it:** Verify every change directly (repro before/after, repo checks,
-   or running the app for UI/runtime work). Delete temporary repro tests unless
-   they clear the repo's testing bar.
+2. **Prove it:** Read the repository's PR template and proof requirements.
+   Verify each change directly. For each visible change, capture before and
+   after screenshots of the same task with matching data and viewport.
+   For a new screen, show where the user starts as the before picture.
+   Record a short video for motion or timing. Delete temporary repro tests
+   unless they clear the repo's testing bar.
 3. **Open the PR:** Rebase onto the latest default branch and open a real PR
-   (not a draft) with `file-pr` (`pull_request_create`): a short problem/fix
-   summary, a Verification note (`Tests kept: none` is fine), and your
-   model/harness blurb. Attach screenshots when they help and you have a way to
-   upload them.
+   (not a draft) with `file-pr` (`pull_request_create`). Follow the repository's
+   format for the summary, verification and model/harness credit. Use its
+   upload method, then verify the pictures appear with their changes and
+   the video links work. Refresh evidence affected by later edits. If capture
+   or upload is blocked, report the missing proof before claiming readiness.
 4. **Babysit to ready:** Once the PR is filed, use `babysit-pr`
    (`watch_pull_request` with `until: "checks"`) to monitor CI and review bots.
    Prove any fixes before pushing.

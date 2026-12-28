@@ -77,6 +77,7 @@ in
       [ -s "$cfg" ] || echo '{}' > "$cfg"
       ${lib.getExe pkgs.jq} '
         .model = "claude-opus-5-5"
+        | .autoMemoryEnabled = false
         ${lib.optionalString config.custom.ai.disableExternalMcp ''
           | .disabledMcpjsonServers = (((.disabledMcpjsonServers // []) + (.enabledMcpjsonServers // [])) | unique)
           | .enabledMcpjsonServers = []

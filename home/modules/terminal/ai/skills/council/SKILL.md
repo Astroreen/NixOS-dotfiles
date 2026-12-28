@@ -22,6 +22,12 @@ permanent tests on narrow fixes or UI polish when proof is provided.
 
 - Verify each delegate's findings against the code as results arrive, but do
   not edit files until all delegates finish the round.
+- When a second verified finding has the same root cause, state what must
+  hold across the cases. Reproduce the failure on the old version and check
+  the fix against the family of cases before the next round. For example,
+  vary the order of delayed replies or archive and restore the same record.
+  Share the evidence with the next reviewers. Keep tests that meet the
+  repository's testing bar.
 - Fix real bugs and run fresh rounds until every delegate hits `N/10` (or is
   satisfied).
 - Fight scope creep: never add tests or helpers just to chase nits or higher
