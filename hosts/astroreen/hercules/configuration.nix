@@ -6,7 +6,6 @@
 
     ./nvidia.nix # RTX 4080 SUPER for GPU services
     ./t3-memory.nix
-    ./github-runners.nix # Light GitHub Actions runner for Caspian ERP text/script checks
     ../profiles/server/cliproxyapi.nix # CLIProxyAPI subscription proxy (:8317, tailnet-only)
     ../profiles/server/boat-proxy.nix # Boat.dev API key-injecting proxy (:8318, tailnet-only)
     ../profiles/server/services # Vaultwarden, Pi-hole, n8n, Actual, Nextcloud AIO (Docker)
@@ -30,9 +29,8 @@
 
   networking.hostName = "hercules";
 
-  # The builder agents (user.slice) and light CI runner (caspian.slice) are
-  # capped below. Prefer zram to encrypted NVMe overflow. The zram
-  # device size is a cap on uncompressed data, not reserved memory.
+  # Prefer zram to encrypted NVMe overflow. The zram device size is a cap
+  # on uncompressed data, not reserved memory.
   zramSwap.memoryPercent = 100;
   boot.kernel.sysctl."vm.swappiness" = 100;
   boot.kernelModules = [ "loop" ];
@@ -64,7 +62,7 @@
       systemd-oomd.reloadTriggers = [ config.environment.etc."systemd/oomd.conf".source ];
     };
 
-    # When the builder agents or CI peak, the services (sshd, Pi-hole
+    # When the builder agents peak, the services (sshd, Pi-hole
     # DNS for the LAN and exit-node clients, tailscaled, Docker services: ~2.5-4G
     # at rest) are reclaimed last (system MemoryLow below).
     #
@@ -78,12 +76,6 @@
         MemoryHigh = "22G";
         MemoryMax = "24G";
         MemorySwapMax = "44G";
-      };
-      caspian.sliceConfig = {
-        AllowedCPUs = "0-22";
-        MemoryHigh = "2G";
-        MemoryMax = "3G";
-        MemorySwapMax = "2G";
       };
     };
 
