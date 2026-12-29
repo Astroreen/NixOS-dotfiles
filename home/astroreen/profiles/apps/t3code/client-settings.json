@@ -1,6 +1,8 @@
 {
   "notificationMode": "notifications-and-sound",
+  "hostRequestNotificationsEnabled": true,
   "inAppNotificationsEnabled": true,
+  "notificationsOnlyWhenNeeded": false,
   "diffColorScheme": "red-green",
   "chatWidth": "comfortable",
   "htmlPreviewWidth": "chat",
@@ -23,6 +25,7 @@
   "browserCustomSearchUrl": "",
   "browserAutoShowFloatingPreview": true,
   "confirmQuit": "hold",
+  "keepRunningInTray": false,
   "confirmThreadArchive": false,
   "confirmTerminalClose": true,
   "confirmThreadDelete": true,
@@ -44,6 +47,7 @@
   "githubStarPromptDismissed": true,
   "labsWarningAccepted": true,
   "persistComposerContextStrip": false,
+  "sharedPanelWidth": false,
   "favorites": [],
   "providerModelPreferences": {},
   "pullRequestMergeMethodOverrides": {},
@@ -52,12 +56,14 @@
   "sendShortcut": "enter",
   "followUpBehavior": "queue",
   "sideThreadOpenTarget": "panel",
+  "fileLinkOpenTarget": "dialog",
   "proactivePanelsEnabled": false,
   "showSkillsInSlashMenu": true,
-  "boringSidebarEnabled": true,
+  "boringSidebarEnabled": false,
   "boringSidebarMultilineRows": true,
   "threadPopoutWindowsEnabled": true,
   "toolCallVisibility": "showAll",
+  "foldBackgroundUpdates": false,
   "openThreadsAtLastUserMessage": false,
   "screenReaderAnnouncements": "status",
   "screenReaderWindowTitle": false,
@@ -76,14 +82,14 @@
   "timestampFormat": "24-hour",
   "voiceShortcutMode": "auto",
   "readAloud": {
-    "backgroundPlayback": true,
-    "environmentId": null,
-    "language": "auto",
-    "model": "",
     "provider": "off",
-    "skipCodeBlocks": true,
+    "environmentId": null,
+    "model": "",
+    "voice": "",
     "speed": 1,
-    "voice": ""
+    "language": "auto",
+    "skipCodeBlocks": true,
+    "backgroundPlayback": true
   },
   "speechLanguage": "auto",
   "speechTranslateToEnglish": false,
@@ -92,8 +98,8 @@
   "speechStreaming": true,
   "speechRemoveFillerWords": true,
   "speechPostProcessingPrompt": {
-    "customInstructions": "",
-    "mode": "default"
+    "mode": "default",
+    "customInstructions": ""
   },
   "speechCorrectionWord": "",
   "language": "en",
@@ -107,5 +113,7 @@
   "snapShotFlash": true,
   "snapShotAnimations": true,
   "wordWrap": true,
-  "mathRenderingEnabled": true
+  "broadcastMode": false,
+  "mathRenderingEnabled": true,
+  "telemetryTier": "minimal"
 }

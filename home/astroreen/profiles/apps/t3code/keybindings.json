@@ -1,5 +1,10 @@
 [
   {
+    "key": "alt+enter",
+    "command": "composer.sendInNewWorktree",
+    "when": "composerFocus && !draftThreadRoute"
+  },
+  {
     "command": "thread.editQueuedMessage",
     "key": "alt+arrowup",
     "when": "composerFocus"
@@ -35,28 +40,28 @@
     "when": "!terminalFocus && (!editableFocus || composerFocus) && (isMac || !composerFocus || composerEmpty)"
   },
   {
-    "key": "ctrl+shift+,",
     "command": "composer.decreaseEffort",
+    "key": "ctrl+shift+,",
     "when": "!terminalFocus && !previewFocus && (!editableFocus || composerFocus)"
   },
   {
-    "key": "ctrl+shift+.",
     "command": "composer.increaseEffort",
+    "key": "ctrl+shift+.",
     "when": "!terminalFocus && !previewFocus && (!editableFocus || composerFocus)"
   },
   {
     "key": "ctrl+shift+tab",
-    "command": "thread.recent.previous",
+    "command": "thread.previous",
     "when": "isDesktop"
   },
   {
     "key": "ctrl+tab",
-    "command": "thread.recent.next",
+    "command": "thread.next",
     "when": "isDesktop"
   },
   {
-    "key": "escape",
     "command": "thread.stop",
+    "key": "escape",
     "when": "!terminalFocus && !previewFocus && (!editableFocus || (composerFocus && composerEmpty))"
   },
   {
@@ -180,13 +185,13 @@
     "when": "!terminalFocus"
   },
   {
-    "key": "mod+alt+3",
     "command": "usage.period.month",
+    "key": "mod+alt+3",
     "when": "usagePageOpen && isMac"
   },
   {
-    "key": "mod+alt+4",
     "command": "usage.period.quarter",
+    "key": "mod+alt+4",
     "when": "usagePageOpen && isMac"
   },
   {
@@ -328,8 +333,8 @@
     "when": "usagePageOpen"
   },
   {
-    "key": "mod+shift+3",
     "command": "usage.period.month",
+    "key": "mod+shift+3",
     "when": "usagePageOpen && !isMac"
   },
   {
@@ -338,8 +343,8 @@
     "when": "usagePageOpen"
   },
   {
-    "key": "mod+shift+4",
     "command": "usage.period.quarter",
+    "key": "mod+shift+4",
     "when": "usagePageOpen && !isMac"
   },
   {
