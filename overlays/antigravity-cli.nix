@@ -7,8 +7,8 @@
 # this overlay once the flake's nixpkgs catches up.
 prev:
 let
-  version = "1.6.2";
-  buildId = "5702762789470208";
+  version = "1.6.5";
+  buildId = "6320729260687360";
   wholeVersion = "${version}-${buildId}";
 
   # Same asset URLs as pkgs/by-name/an/antigravity-cli in nixpkgs;
@@ -16,15 +16,15 @@ let
   sources = {
     x86_64-linux = {
       path = "linux-x64/cli_linux_x64.tar.gz";
-      hash = "sha512-l85taWwE+MyHGpIJfAQ+D50JIpiWOn7Cr42bX3LYPcK2LrsGf78quNTQa7q7kUCFBNv9JPk/VX/TnUAIjNrpcQ==";
+      hash = "sha512-O5dJ+4PhsQsiqhaESUZ9QXshah2sWV1XRFP4bH+AIsRgBDgfnVv4iYtE3Vu8bLrMmrw8SzONvK+wL0li82ux+A==";
     };
     aarch64-linux = {
       path = "linux-arm/cli_linux_arm64.tar.gz";
-      hash = "sha512-XFvfkBX7XfMnJuTnnYf/GXOSiBNSgZWPjHkpHisUQhKDpFTDkzYAzBHcDkvJBbxiED0J31tTBGYEr+qWijXQXQ==";
+      hash = "sha512-6RMyYv8CskdInspoPZEjNAM4dcyG5ZMA/Koje4RpbXtm3jRaaavewB+hWn/Uh2q71NhzR/BqgSj/iR6JxmSYTg==";
     };
     aarch64-darwin = {
       path = "darwin-arm/cli_mac_arm64.tar.gz";
-      hash = "sha512-Os1DgZkEk66TgLeHDnZgLIXSir4AxjNbOwm+Gq8S3L63hM7d6k0q08mPKks8fu/M8OiAySNaWu7HuJq2Q2MOwA==";
+      hash = "sha512-+Nbqj+mkvJxA2sDYjdZ41FZ6JwGLclQoJ9K2/QC+R3E2gPPbdYPbGruhNXdxRZkfbrlU72YXXB9xXvTnZNWqfA==";
     };
   };
 

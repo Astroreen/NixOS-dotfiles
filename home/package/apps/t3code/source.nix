@@ -18,12 +18,12 @@
   fetchFromGitHub,
 }:
 rec {
-  version = "0.1.18-nightly.20261222.6614";
+  version = "0.1.19-nightly.20261229.6965";
 
   src = fetchFromGitHub {
     owner = "pingdotgg";
     repo = "t3code";
     tag = "v${version}";
-    hash = "sha256-PTIj59mL9C1RIubJ+7HOWmWXvsOXEbcqrI99aUxU78A=";
+    hash = "sha256-WC+OueT/aXFG0mHp50UFaFjFBbZ1Ajr7BRw8xQHq1pY=";
   };
 }
