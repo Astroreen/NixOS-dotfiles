@@ -1,0 +1,545 @@
+diff --git a/apps/server/src/environment/ServerEnvironment.ts b/apps/server/src/environment/ServerEnvironment.ts
+index 223b5bbb..7abac422 100644
+--- a/apps/server/src/environment/ServerEnvironment.ts
++++ b/apps/server/src/environment/ServerEnvironment.ts
+@@ -246,6 +246,7 @@ export const make = Effect.gen(function* () {
+       vcsBranchStatus: true,
+       inlineMessageContext: true,
+       requiredWorktreeBootstrap: true,
++      defaultBranchWorktree: true,
+       worktreeLaunchWithoutBaseRef: true,
+       threadSettlement: true,
+       threadAutoSettlement: true,
+diff --git a/apps/server/src/git/GitWorkflowService.ts b/apps/server/src/git/GitWorkflowService.ts
+index ab143235..cbfa4044 100644
+--- a/apps/server/src/git/GitWorkflowService.ts
++++ b/apps/server/src/git/GitWorkflowService.ts
+@@ -127,6 +127,12 @@ export class GitWorkflowService extends Context.Service<
+       readonly remoteName: string;
+       readonly refName: string;
+     }) => Effect.Effect<boolean, GitCommandError>;
++    readonly defaultWorktreeBase: (
++      cwd: string,
++    ) => Effect.Effect<
++      { readonly baseRef: string; readonly startFromOrigin: boolean } | null,
++      GitCommandError
++    >;
+     readonly resolvePrimaryRemoteName: (cwd: string) => Effect.Effect<string, GitCommandError>;
+     readonly resolvePublishedBranchRef: (
+       cwd: string,
+@@ -574,6 +580,35 @@ const makeWithGitManager = Effect.fn("GitWorkflowService.makeWithGitManager")(fu
+         Effect.andThen(git.remoteBranchExists(input)),
+       );
+     }),
++    defaultWorktreeBase: Effect.fn("GitWorkflowService.defaultWorktreeBase")(function* (cwd) {
++      const operation = "GitWorkflowService.defaultWorktreeBase";
++      yield* ensureGitCommand(operation, cwd);
++      const remotes = yield* git.execute({ operation, cwd, args: ["remote"] });
++      if (remotes.stdout.trim()) {
++        // Local remote/HEAD may be missing or stale. Normal provisioning fetches the tip.
++        const remote = yield* git.resolvePrimaryRemoteName(cwd);
++        const head = yield* git.execute({
++          operation,
++          cwd,
++          args: ["ls-remote", "--symref", "--", remote, "HEAD"],
++          env: { GIT_TERMINAL_PROMPT: "0" },
++          timeoutMs: 15000,
++        });
++        const name = /^ref: refs\/heads\/(.+)\tHEAD$/m.exec(head.stdout)?.[1];
++        return name ? { baseRef: `${remote}/${name}`, startFromOrigin: true } : null;
++      }
++      const branches = yield* git.listLocalBranchNames(cwd);
++      const configured = yield* git.readConfigValue(cwd, "init.defaultBranch");
++      for (const name of [
++        configured,
++        "main",
++        "master",
++        branches.length === 1 ? branches[0] : null,
++      ]) {
++        if (name && branches.includes(name)) return { baseRef: name, startFromOrigin: false };
++      }
++      return null;
++    }),
+     resolvePrimaryRemoteName: Effect.fn("GitWorkflowService.resolvePrimaryRemoteName")(
+       function (cwd) {
+         return ensureGitCommand("GitWorkflowService.resolvePrimaryRemoteName", cwd).pipe(
+diff --git a/apps/server/src/orchestration-v2/ThreadLaunchService.test.ts b/apps/server/src/orchestration-v2/ThreadLaunchService.test.ts
+index ec10ce34..84ae099c 100644
+--- a/apps/server/src/orchestration-v2/ThreadLaunchService.test.ts
++++ b/apps/server/src/orchestration-v2/ThreadLaunchService.test.ts
+@@ -314,6 +314,41 @@ it.live("bounds concurrent first launches to one thread per command and replays
+   ),
+ );
+
++it.live("independent sends use the remote default, never the active branch or a plain folder", () =>
++  withGitRepo("launch-independent-", ({ tmp, repo, git }) =>
++    Effect.gen(function* () {
++      const resolve = (workspaceRoot: string) =>
++        Effect.flatMap(ThreadLaunch.ThreadLaunchService, (launches) =>
++          launches.resolveClientWorkspaceStrategy({
++            projectId,
++            workspaceStrategy: { type: "worktree", fromDefaultBranch: true },
++          }),
++        ).pipe(Effect.provide(makeLaunchFixture({ workspaceRoot }).layer));
++      const run = (args: string[]) => git.execute({ operation: "launch-test", cwd: repo, args });
++      yield* run(["switch", "-c", "feature"]);
++      assert.deepEqual(yield* resolve(repo), {
++        type: "worktree",
++        baseRef: "main",
++        startFromOrigin: false,
++      });
++      const remote = (yield* Path.Path).join(tmp, "upstream.git");
++      yield* run(["clone", "--bare", repo, remote]);
++      yield* run(["--git-dir", remote, "branch", "trunk", "main"]);
++      yield* run(["--git-dir", remote, "symbolic-ref", "HEAD", "refs/heads/trunk"]);
++      yield* run(["remote", "add", "origin", remote]);
++      assert.deepEqual(yield* resolve(repo), {
++        type: "worktree",
++        baseRef: "origin/trunk",
++        startFromOrigin: true,
++      });
++      assert.instanceOf(
++        yield* Effect.flip(resolve(tmp)),
++        ThreadLaunch.ThreadLaunchBaseRefRequiredError,
++      );
++    }),
++  ),
++);
++
+ it.live(
+   "a client without a base can launch in a plain folder but must choose a branch in a Git repository",
+   () =>
+diff --git a/apps/server/src/orchestration-v2/ThreadLaunchService.ts b/apps/server/src/orchestration-v2/ThreadLaunchService.ts
+index 6954b143..dad88f33 100644
+--- a/apps/server/src/orchestration-v2/ThreadLaunchService.ts
++++ b/apps/server/src/orchestration-v2/ThreadLaunchService.ts
+@@ -228,9 +228,11 @@ export class ThreadLaunchBaseRefError extends Schema.TaggedError<ThreadLaunchBas
+
+ export class ThreadLaunchBaseRefRequiredError extends Schema.TaggedError<ThreadLaunchBaseRefRequiredError>()(
+   "ThreadLaunchBaseRefRequiredError",
+-  {},
++  { fromDefaultBranch: Schema.optionalKey(Schema.Boolean) },
+ ) {
+   override get message(): string {
++    if (this.fromDefaultBranch)
++      return "Cannot resolve the default Git branch for a new worktree. Check the project and its remote.";
+     return "Select a base branch before sending in New worktree mode.";
+   }
+ }
+@@ -2083,7 +2085,19 @@ const make = Effect.gen(function* () {
+     Effect.fn("ThreadLaunchService.resolveClientWorkspaceStrategy")(function* (input) {
+       const strategy = input.workspaceStrategy;
+       if (strategy.type !== "worktree") return strategy;
+-      const { baseRef, plainProjectBaseRef, ...worktree } = strategy;
++      const { baseRef, plainProjectBaseRef, fromDefaultBranch, ...worktree } = strategy;
++      // An independent send must never take the plain-folder fallback or the open thread's HEAD.
++      if (fromDefaultBranch) {
++        const required = () => new ThreadLaunchBaseRefRequiredError({ fromDefaultBranch: true });
++        if (yield* managedFolders.isScratchProject(input.projectId)) return yield* required();
++        const project = yield* projects.getById(input.projectId).pipe(Effect.mapError(required));
++        if (Option.isNone(project)) return yield* required();
++        const base = yield* git
++          .defaultWorktreeBase(project.value.workspaceRoot)
++          .pipe(Effect.mapError(required));
++        if (!base) return yield* required();
++        return { type: "worktree" as const, ...base };
++      }
+       const hasSelectedRepositories = (worktree.repositories?.length ?? 0) > 0;
+       if (baseRef !== undefined && hasSelectedRepositories) return { ...worktree, baseRef };
+       if (yield* isNonGitProject(input.projectId)) {
+diff --git a/apps/server/src/ws.ts b/apps/server/src/ws.ts
+index 7807d2a0..a566a9b2 100644
+--- a/apps/server/src/ws.ts
++++ b/apps/server/src/ws.ts
+@@ -3993,6 +3993,7 @@ const layerWsRpc = (
+                         new OrchestrationV2ThreadLaunchError({
+                           commandId: input.commandId,
+                           projectId: input.projectId,
++                          ...(cause.fromDefaultBranch ? { notCreated: true as const } : {}),
+                           message: cause.message,
+                           cause,
+                         }),
+diff --git a/apps/web/src/components/chat/ChatComposer.tsx b/apps/web/src/components/chat/ChatComposer.tsx
+index b3e87773..012614fd 100644
+--- a/apps/web/src/components/chat/ChatComposer.tsx
++++ b/apps/web/src/components/chat/ChatComposer.tsx
+@@ -3179,7 +3179,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
+       return true;
+     }
+     // An empty draft has nothing to send; Enter does what the Resume thread button does.
+-    if (showResumeAction && !activePendingProgress && promptRef.current.trim().length === 0) {
++    if (
++      sendIntent !== "worktree" &&
++      showResumeAction &&
++      !activePendingProgress &&
++      promptRef.current.trim().length === 0
++    ) {
+       event?.preventDefault();
+       if (isSendBusy || environmentUnavailable !== null) return false;
+       onResume();
+diff --git a/apps/web/src/components/chat/useComposerSend.ts b/apps/web/src/components/chat/useComposerSend.ts
+index 1f4d13cf..8f39232e 100644
+--- a/apps/web/src/components/chat/useComposerSend.ts
++++ b/apps/web/src/components/chat/useComposerSend.ts
+@@ -160,6 +160,7 @@ import {
+   threadContextsOutsideEnvironment,
+ } from "@t3tools/shared/composerContextReferences";
+ import {
++  startFanoutThread,
+   draftFanoutSelectionsAtom,
+   draftSendState,
+   type MultipleModelTarget,
+@@ -493,12 +494,33 @@ export function useComposerSend(input: ComposerSendInput) {
+     // decline approvals for a draft that changed meanwhile.
+     let promptAtSend = detachedOverride ? detachedOverride.prompt : promptRef.current;
+     const isCurrentRouteThread = () => currentRouteThreadKeyRef.current === routeThreadKey;
++    const independent = submissionIntent === "worktree";
++    if (independent) {
++      if (!isServerThread || queuedRunEdit.isEditing || activePendingUserInput) {
++        toastManager.add({
++          type: "warning",
++          title: m(msg("Finish the current edit or answer first.")),
++        });
++        return;
++      }
++      if (
++        !readEnvironmentPresentation(environmentId)?.serverConfig?.environment.capabilities
++          .defaultBranchWorktree
++      ) {
++        toastManager.add({
++          type: "warning",
++          title: m(msg("Update this server to send in a new worktree.")),
++        });
++        return;
++      }
++    }
+     const fork =
+       !queuedRunEdit.isEditing &&
+       !activePendingUserInput &&
+       pendingApprovals.length === 0 &&
+       isForkComposerCommand(promptAtSend);
+     if (
++      !independent &&
+       (fork ||
+         (usageLimitsOffered && usageLimitsKey !== null && isUsageLimitsCommand(promptAtSend))) &&
+       !directAnnotation &&
+@@ -538,7 +560,7 @@ export function useComposerSend(input: ComposerSendInput) {
+       : composerRef.current?.getSendContext();
+     // `/side` beats an open question and a plan follow-up, which would send the text to main.
+     const sideChatCommand =
+-      sendCtx && !directAnnotation && !queuedRunEdit.isEditing
++      !independent && sendCtx && !directAnnotation && !queuedRunEdit.isEditing
+         ? parseSideChatCommand(promptAtSend)
+         : null;
+     const answeringQuestion =
+@@ -976,6 +998,7 @@ export function useComposerSend(input: ComposerSendInput) {
+         composerEnvironmentContexts.length,
+     });
+     const feedbackCommand =
++      !independent &&
+       ctxSelectedProvider === "codex" &&
+       composerImages.length === 0 &&
+       composerFiles.length === 0 &&
+@@ -1047,7 +1070,12 @@ export function useComposerSend(input: ComposerSendInput) {
+       composerThreadContexts.length === 0 &&
+       composerEnvironmentContexts.length === 0 &&
+       replyTo === null;
+-    if (freshSessionAvailable && composerHoldsOnlyText && isClearComposerCommand(trimmed)) {
++    if (
++      !independent &&
++      freshSessionAvailable &&
++      composerHoldsOnlyText &&
++      isClearComposerCommand(trimmed)
++    ) {
+       armFreshSession(routeThreadKey);
+       clearComposerDraftContent(composerDraftTarget);
+       writeToEditor("");
+@@ -1167,7 +1195,7 @@ export function useComposerSend(input: ComposerSendInput) {
+       dispatchMode,
+       freshContext: freshArm !== undefined,
+     });
+-    if (missingWorktreeBaseBranch) {
++    if (!independent && missingWorktreeBaseBranch) {
+       setThreadError(
+         threadIdForSend,
+         m(msg("Select a base branch before sending in New worktree mode.")),
+@@ -1178,7 +1206,7 @@ export function useComposerSend(input: ComposerSendInput) {
+     // A project may set its worktrees up with its own commands, which run only once a person
+     // has approved their text. Asking takes as long as the user does, so the draft is compared
+     // across it like any other wait before a send.
+-    if (prepareWorktree || multipleModelSelections !== null) {
++    if (independent || prepareWorktree || multipleModelSelections !== null) {
+       const draftBeforeApproval = useComposerDraftStore
+         .getState()
+         .getComposerDraft(composerDraftTarget);
+@@ -1350,6 +1378,103 @@ export function useComposerSend(input: ComposerSendInput) {
+       );
+       return;
+     }
++    // Dispatch before touching approvals, queues, optimistic rows or navigation in the source.
++    if (independent) {
++      const title = deriveComposerSendTitle(sendSnapshot, m);
++      const settings = {
++        modelSelection: ctxSelectedModelSelection,
++        runtimeMode,
++        interactionMode: activeThread.interactionMode,
++      };
++      try {
++        const attachments = await prepareTurnAttachments({
++          environmentId,
++          attachments: composerAttachmentsSnapshot,
++          usesAttachmentUploads: turnUsesAttachmentUploads,
++          draftTarget: composerDraftTarget,
++        });
++        const context = buildOutgoingMessageContext(
++          boundAttachmentIds(attachments, composerAttachmentsSnapshot),
++        );
++        const started = await startFanoutThread({
++          retryKey: JSON.stringify([
++            "worktree",
++            routeThreadKey,
++            ctxSelectedModelSelection,
++            outgoingMessageText,
++            context?.records.map((record) => record.contextId),
++          ]),
++          model: ctxSelectedModelSelection.model,
++          uncertainSubmissions: draftSendState(routeThreadKey).uncertainSubmissions.current,
++          start: (threadId) =>
++            startThreadTurn({
++              environmentId,
++              input: {
++                threadId,
++                ...settings,
++                message: {
++                  messageId: messageIdForSend,
++                  role: "user",
++                  attachments,
++                  ...withMessageContext({ text: outgoingMessageText, context }),
++                },
++                titleSeed: title,
++                bootstrap: {
++                  createThread: {
++                    projectId: activeProject.id,
++                    title,
++                    ...settings,
++                    branch: null,
++                    worktreePath: null,
++                    createdAt: messageCreatedAt,
++                  },
++                  prepareWorktree: {
++                    projectCwd: activeProject.workspaceRoot,
++                    fromDefaultBranch: true,
++                  },
++                  runSetupScript: true,
++                },
++                createdAt: messageCreatedAt,
++                waitForSession: true,
++              },
++            }),
++          openThread: (threadId) =>
++            void navigate({
++              to: "/$environmentId/$threadId",
++              params: buildThreadRouteParams(scopeThreadRef(environmentId, threadId)),
++            }),
++        });
++        if (!started) return;
++        // A new annotation or an edit inside the submitted text belongs to the user.
++        // If they only typed ahead, keep just that suffix in the composer.
++        const live = useComposerDraftStore.getState().getComposerDraft(composerDraftTarget);
++        if (
++          live &&
++          draftBeforePreparation &&
++          live.prompt.startsWith(promptAtSend) &&
++          (!isCurrentRouteThread() ||
++            (promptRef.current === live.prompt && !composerRef.current?.hasPendingAttachments())) &&
++          !composerDraftContentChanged(draftBeforePreparation, { ...live, prompt: promptAtSend })
++        ) {
++          const remainder = live.prompt.slice(promptAtSend.length);
++          clearComposerDraftContent(composerDraftTarget);
++          if (remainder) setComposerDraftPrompt(composerDraftTarget, remainder);
++          if (isCurrentRouteThread()) writeToEditor(remainder);
++          if (turnUsesAttachmentUploads) releaseDraftAttachments(composerAttachmentsSnapshot);
++        }
++        toastManager.add(
++          stackedThreadToast({ type: "success", title: m(msg("Started in background")) }),
++        );
++      } catch (error) {
++        setThreadError(
++          threadIdForSend,
++          thrownErrorMessage(error, m) ?? m(msg("Failed to send message.")),
++        );
++      } finally {
++        sendInFlightRef.current = false;
++      }
++      return;
++    }
+     // Declining is irreversible, so a redirect waits for its uploads instead of failing after.
+     if (
+       turnUsesAttachmentUploads &&
+diff --git a/apps/web/src/components/settings/KeybindingsSettings.logic.ts b/apps/web/src/components/settings/KeybindingsSettings.logic.ts
+index da843eee..ec422e6e 100644
+--- a/apps/web/src/components/settings/KeybindingsSettings.logic.ts
++++ b/apps/web/src/components/settings/KeybindingsSettings.logic.ts
+@@ -572,6 +572,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
+   "workspace.focusPrevious": msg("Focus Previous Workspace Area"),
+   "composer.sendAlternate": msg("Composer: Opposite Queue or Steer Action"),
+   "composer.sendBackground": msg("Composer: Start in Background"),
++  "composer.sendInNewWorktree": msg("Composer: Send in New Background Worktree"),
+   "composer.sendAndNewThread": msg("Composer: Send and Start New Thread"),
+   "composer.sendAndNextThread": msg("Composer: Send and Go to Next Thread"),
+   "composer.dictation": msg("Composer: Start or Finish Dictation"),
+diff --git a/apps/web/src/composer-logic.test.ts b/apps/web/src/composer-logic.test.ts
+index 95d793d1..07f081bf 100644
+--- a/apps/web/src/composer-logic.test.ts
++++ b/apps/web/src/composer-logic.test.ts
+@@ -57,6 +57,20 @@ describe("composerSubmissionIntentForKey", () => {
+     shiftKey: false,
+   };
+
++  it("only sends Alt+Enter to an independent worktree from an existing chat", () => {
++    const event = { ...enter, altKey: true };
++    const send = { ...input, event };
++    expect(composerSubmissionIntentForKey(send)).toBe("worktree");
++    expect(composerSubmissionIntentForKey({ ...send, isRunning: true })).toBe("worktree");
++    expect(composerSubmissionIntentForKey({ ...send, isDraftThread: true })).toBeNull();
++    expect(composerSubmissionIntentForKey({ ...send, event: { ...event, ctrlKey: true } })).toBe(
++      "background",
++    );
++    expect(
++      composerSubmissionIntentForKey({ ...send, event: { ...event, repeat: true } }),
++    ).toBeNull();
++  });
++
+   it.each([
+     ["enter", "one line", false, "foreground"],
+     ["enter", "one line", true, "next"],
+diff --git a/apps/web/src/composer-logic.ts b/apps/web/src/composer-logic.ts
+index 272f08db..c825a157 100644
+--- a/apps/web/src/composer-logic.ts
++++ b/apps/web/src/composer-logic.ts
+@@ -35,7 +35,12 @@ export type ComposerSlashCommand =
+   | "clear"
+   | "fork"
+   | "wrapped";
+-export type ComposerSubmissionIntent = "foreground" | "background" | "next" | "alternate";
++export type ComposerSubmissionIntent =
++  | "foreground"
++  | "worktree"
++  | "background"
++  | "next"
++  | "alternate";
+
+ /** Past a space, an `@` search that no name fits may be prose, so it shows no menu and owns no keys. */
+ export function isComposerMenuShown(trigger: ComposerTrigger | null, itemCount: number): boolean {
+@@ -116,6 +121,7 @@ export function composerSubmissionIntentForKey(input: {
+           matchCommand: (candidate) =>
+             candidate === "composer.sendAlternate" ||
+             candidate === "composer.sendBackground" ||
++            candidate === "composer.sendInNewWorktree" ||
+             candidate === "composer.sendAndNewThread" ||
+             candidate === "composer.sendAndNextThread",
+         }),
+@@ -130,6 +136,7 @@ export function composerSubmissionIntentForKey(input: {
+   });
+   if (command === "composer.sendAlternate" && input.isRunning) return "alternate";
+   if (command === "composer.sendBackground" && input.isDraftThread) return "background";
++  if (command === "composer.sendInNewWorktree" && !input.isDraftThread) return "worktree";
+   if (command === "composer.sendAndNewThread" && !input.isDraftThread) return "background";
+   if (command === "composer.sendAndNextThread" && !input.isDraftThread) return "next";
+   // `useChatShortcuts` consumes `thread.steerQueuedMessage` whenever a queued message exists,
+diff --git a/packages/client-runtime/src/errors/orchestration.ts b/packages/client-runtime/src/errors/orchestration.ts
+index d73ebadd..e6e0fcb3 100644
+--- a/packages/client-runtime/src/errors/orchestration.ts
++++ b/packages/client-runtime/src/errors/orchestration.ts
+@@ -13,7 +13,9 @@ export function wasBootstrapThreadDeleted(error: unknown): boolean {
+
+ export function wasBootstrapThreadNotCreated(error: unknown): boolean {
+   return (
+-    isOrchestrationDispatchCommandError(error) && error.bootstrapThreadDisposition === "not-created"
++    (isOrchestrationV2ThreadLaunchError(error) && error.notCreated === true) ||
++    (isOrchestrationDispatchCommandError(error) &&
++      error.bootstrapThreadDisposition === "not-created")
+   );
+ }
+
+diff --git a/packages/client-runtime/src/operations/commands.ts b/packages/client-runtime/src/operations/commands.ts
+index 16e81c1c..18ee6b79 100644
+--- a/packages/client-runtime/src/operations/commands.ts
++++ b/packages/client-runtime/src/operations/commands.ts
+@@ -207,6 +207,7 @@ interface StartThreadBootstrap {
+     readonly title: string;
+   };
+   readonly prepareWorktree?: {
++    readonly fromDefaultBranch?: boolean;
+     readonly requireWorktree?: boolean;
+     readonly projectCwd: string;
+     readonly baseBranch?: string;
+@@ -968,6 +969,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
+       prepareWorktree !== undefined
+         ? {
+             type: "worktree" as const,
++            ...(prepareWorktree.fromDefaultBranch ? { fromDefaultBranch: true } : {}),
+             ...(prepareWorktree.baseBranch === undefined
+               ? {}
+               : { baseRef: prepareWorktree.baseBranch }),
+diff --git a/packages/contracts/src/environment.ts b/packages/contracts/src/environment.ts
+index 9733180e..2b7ed181 100644
+--- a/packages/contracts/src/environment.ts
++++ b/packages/contracts/src/environment.ts
+@@ -116,6 +116,7 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
+   /** Every protocol-2 server sends this; older mobile builds still read it. */
+   inlineMessageContext: Schema.optionalKey(Schema.Boolean),
+   requiredWorktreeBootstrap: Schema.optionalKey(Schema.Boolean),
++  defaultBranchWorktree: Schema.optionalKey(Schema.Boolean),
+   worktreeLaunchWithoutBaseRef: Schema.optionalKey(Schema.Boolean),
+   threadSettlement: Schema.optionalKey(Schema.Boolean),
+   threadAutoSettlement: Schema.optionalKey(Schema.Boolean),
+diff --git a/packages/contracts/src/keybindings.ts b/packages/contracts/src/keybindings.ts
+index 1b563665..5f25a620 100644
+--- a/packages/contracts/src/keybindings.ts
++++ b/packages/contracts/src/keybindings.ts
+@@ -99,6 +99,7 @@ export const STATIC_KEYBINDING_COMMANDS = [
+   "composer.stash",
+   "composer.sendAlternate",
+   "composer.sendBackground",
++  "composer.sendInNewWorktree",
+   "composer.sendAndNewThread",
+   "composer.sendAndNextThread",
+   "composer.dictation",
+diff --git a/packages/contracts/src/orchestrationV2.ts b/packages/contracts/src/orchestrationV2.ts
+index 704b311e..03acc092 100644
+--- a/packages/contracts/src/orchestrationV2.ts
++++ b/packages/contracts/src/orchestrationV2.ts
+@@ -4708,6 +4708,7 @@ export const OrchestrationV2ThreadLaunchInput = Schema.Struct({
+     WorktreeLaunchStrategy.mapFields((fields) => ({
+       ...fields,
+       baseRef: Schema.optionalKey(GitRefName),
++      fromDefaultBranch: Schema.optionalKey(Schema.Boolean),
+       plainProjectBaseRef: Schema.optionalKey(GitRefName),
+     })),
+   ]),
+@@ -5160,6 +5161,8 @@ export class OrchestrationV2ThreadLaunchError extends Schema.TaggedError<Orchest
+     projectId: ProjectId,
+     message: Schema.String,
+     cause: Schema.optional(Schema.Defect()),
++    // Refused before launch. The composer can retry without duplicating a thread.
++    notCreated: Schema.optionalKey(Schema.Literal(true)),
+     // Nothing was created: the requested thread id belongs to another thread, so retry with a new one.
+     threadIdTaken: Schema.optional(Schema.Literal(true)),
+   },
+diff --git a/packages/shared/src/keybindings.ts b/packages/shared/src/keybindings.ts
+index 00b5ebb9..563dc807 100644
+--- a/packages/shared/src/keybindings.ts
++++ b/packages/shared/src/keybindings.ts
+@@ -118,6 +118,11 @@ export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
+     command: "composer.sendBackground",
+     when: "composerFocus && draftThreadRoute",
+   },
++  {
++    key: "alt+enter",
++    command: "composer.sendInNewWorktree",
++    when: "composerFocus && !draftThreadRoute",
++  },
+   {
+     key: "mod+alt+enter",
+     command: "composer.sendAndNewThread",

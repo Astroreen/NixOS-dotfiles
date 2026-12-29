@@ -54,6 +54,8 @@ stdenv.mkDerivation (
     strictDeps = true;
     __structuredAttrs = true;
 
+    patches = [ ./background-worktree.patch ];
+
     postPatch = ''
       mkdir -p .generated/third-party-licenses/spdx/v3.28.0
       cp ${spdx-license-list-data.json}/json/details/*.json \
@@ -110,7 +112,7 @@ stdenv.mkDerivation (
         ;
 
       fetcherVersion = 5;
-      hash = "sha256-2G80s+R7995zCAy0qZQwiL2DI7vYLZRbrTLKaUM5eZY=";
+      hash = "sha256-rHPGOqnHU/RUUi+ju4GmGF1o53mpD3IKZHUeObdy9xY=";
     };
 
     preBuild = ''
