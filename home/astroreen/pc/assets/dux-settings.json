@@ -117,10 +117,6 @@
         "systemTray",
         {
           "enabled": true,
-          "id": "dankPomodoroTimer"
-        },
-        {
-          "enabled": true,
           "id": "cpuUsage",
           "overflowMode": "section"
         },
